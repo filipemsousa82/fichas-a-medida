@@ -15,6 +15,12 @@ const ANO_CURTO = (id) => (id === "pre" ? "Pré" : `${id}.º`);
 const quando = (t) => (t && t.seconds ? new Date(t.seconds * 1000).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }) : "");
 const primeiro = (n) => (n || "").trim().split(/\s+/)[0];
 
+/** Espera por um pedido, no máximo ms; se demorar, dá um erro que diz qual foi o passo. */
+function passo(nome, prom, ms = 15000) {
+  let t; const lim = new Promise((_, falha) => (t = setTimeout(() => { const e = new Error(`O passo «${nome}» não respondeu em ${ms / 1000} s. Verifica a internet, desliga bloqueadores de conteúdo para este site e tenta outra vez.`); e.code = "tempo"; falha(e); }, ms)));
+  return Promise.race([prom, lim]).finally(() => clearTimeout(t));
+}
+
 // ---------- Navegação ----------
 function navNuvem() {
   const nav = $(".modos"), p = Conta.perfil;
@@ -41,8 +47,8 @@ async function rotaNuvem(h) {
   }
 }
 async function rotaNuvemInt(h) {
-  await Conta.iniciar();
-  await Conta.recarregarPerfil(); // o perfil pode ter sido apagado ou mudado noutro lado
+  await passo("ligação ao serviço de contas", Conta.iniciar());
+  await passo("o teu perfil", Conta.recarregarPerfil()); // o perfil pode ter sido apagado ou mudado noutro lado
   navNuvem();
   const u = Conta.utilizador, p = Conta.perfil;
   if (h === "privacidade") return vPrivacidade();
@@ -254,10 +260,13 @@ function cartaoTurma(t, membros, apoio) {
 }
 
 async function vTurmas() {
-  const v = $("#vista"), p = Conta.perfil; v.innerHTML = `<p class="a-carregar">A carregar as tuas turmas…</p>`;
-  await carregarEscolas();
-  const [ts, ap] = await Promise.all([Conta.minhasTurmas(), Conta.turmasApoiadas()]);
-  const [m1, m2] = await Promise.all([Promise.all(ts.map((t) => Conta.listarMembros(t.id).catch(() => []))), Promise.all(ap.map((t) => Conta.listarMembros(t.id).catch(() => [])))]);
+  const v = $("#vista"), p = Conta.perfil;
+  const estado = (t) => (v.innerHTML = `<p class="a-carregar">A carregar as tuas turmas… <small>(${t})</small></p>`);
+  estado("lista de escolas"); await passo("lista de escolas", carregarEscolas());
+  estado("as tuas turmas"); const ts = await passo("as tuas turmas", Conta.minhasTurmas());
+  estado("turmas que apoias"); const ap = await passo("turmas que apoias", Conta.turmasApoiadas());
+  estado("alunos das turmas");
+  const [m1, m2] = await passo("alunos das turmas", Promise.all([Promise.all(ts.map((t) => Conta.listarMembros(t.id).catch(() => []))), Promise.all(ap.map((t) => Conta.listarMembros(t.id).catch(() => [])))]));
   v.innerHTML = `<section class="painel">
     <div class="painel-cab"><h1>As minhas turmas</h1><button class="btn principal grande" id="b-nova">＋ Nova turma</button></div>
     ${p.ee ? "" : `<p class="nota">És professor de Educação Especial? Ativa em <a href="#perfil">Editar perfil</a> para veres as turmas que apoias.</p>`}
@@ -603,6 +612,7 @@ async function vConta() {
       <p class="sub">🏫 ${esc(nomeAgr(p.agrupamento))}: ${(p.papel === "prof" ? p.escolas : [p.escola]).map((c) => esc(curtoEscola(c))).join(", ")}</p></div></div>
       <span class="barra"><a class="btn" href="#perfil">✏️ Editar perfil</a><button class="btn" id="b-sair">Sair</button></span></div>
     ${p.papel === "prof" ? `<div class="cartao"><h2>As minhas fichas adaptadas</h2><div id="l-fichas"><p class="a-carregar">A carregar…</p></div></div>` : ""}
+    <p class="sub pequeno">Versão da app: ${esc(window.VERSAO_APP || "")}</p>
     <div class="cartao"><h2>Privacidade</h2><p class="sub">Guardamos ${p.papel === "prof" ? "o teu nome, email, anos, disciplinas, turmas, fichas adaptadas e trabalhos" : "o teu nome, ano, turmas e respostas aos trabalhos (só o teu professor os vê)"}. <a href="#privacidade">Ler a política de privacidade</a>.</p>
       <div class="barra"><button class="btn perigo" id="b-apagar">Apagar a minha conta</button></div><p class="erro" id="c-erro" hidden></p></div>
   </section>`;

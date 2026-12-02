@@ -34,6 +34,7 @@ const Conta = (() => {
       await Promise.all([script(b + "firebase-auth-compat.js"), script(b + "firebase-firestore-compat.js")]);
       firebase.initializeApp(window.FIREBASE_CONFIG);
       auth = firebase.auth(); auth.languageCode = "pt"; db = firebase.firestore(); FV = firebase.firestore.FieldValue;
+      try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { console.warn(e); }
       await new Promise((ok) => { const des = auth.onAuthStateChanged(async (u) => { utilizador = u; try { await carregarPerfil(); } catch (e) { console.warn(e); } des(); ok(); }); });
       auth.onAuthStateChanged(async (u) => {
         if ((u && u.uid) === (utilizador && utilizador.uid)) return;
