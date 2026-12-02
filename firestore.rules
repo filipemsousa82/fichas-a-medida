@@ -77,7 +77,7 @@ service cloud.firestore {
     // Galeria de projetos: cada aluno publica o seu projeto depois de entregar; só o veem os colegas da MESMA turma
     // que também já publicaram o projeto do MESMO tema (qualquer nível), e o professor da turma.
     match /galeria/{gid} {
-      allow read: if entrou() && (resource.data.aluno == eu()
+      allow read: if entrou() && (resource == null || resource.data.aluno == eu()
         || turmaDe(resource.data.turma).prof == eu()
         || exists(/databases/$(database)/documents/galeria/$(resource.data.turma + '_' + resource.data.tema + '_' + eu())));
       allow create, update: if eAluno()
