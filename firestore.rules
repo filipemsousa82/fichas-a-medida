@@ -1,8 +1,11 @@
 rules_version = '2';
 // Fichas à Medida — regras de segurança.
-// Professores: só veem e mudam as suas adaptações, turmas, trabalhos e as entregas dos seus trabalhos.
-// Alunos: só veem a sua conta, os trabalhos das turmas onde foram aceites e as suas próprias entregas.
-// Contas de professor fora do domínio da escola ficam por aprovar (profOk=false) até um admin as aprovar.
+// Professores: veem e mudam as suas adaptações, turmas e trabalhos; veem as entregas das suas turmas.
+// Professores de Educação Especial (aprovados): têm o mesmo acesso às turmas que apoiam nas suas escolas
+//   (por ano inteiro ou turma a turma), mesmo que tenham sido criadas por outros professores.
+// Alunos: só veem a sua conta, os trabalhos das turmas onde foram aceites e as suas entregas.
+// Contas de professor: aprovadas logo se o email for @alapraia.edu.pt e o agrupamento for o da Alapraia (170690);
+//   as outras ficam por aprovar (profOk=false) até um admin as aprovar no painel.
 service cloud.firestore {
   match /databases/{database}/documents {
     function entrou() { return request.auth != null; }
@@ -16,9 +19,20 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/turmas/$(tid)/membros/$(eu()))
         && get(/databases/$(database)/documents/turmas/$(tid)/membros/$(eu())).data.estado == 'aceite';
     }
-    function emailEscola() {
+    // professor de EE aprovado que apoia esta turma
+    function apoia(tid) {
+      let p = perfil();
+      let t = turmaDe(tid);
+      return p.papel == 'prof' && p.profOk == true && p.get('ee', false) == true
+        && t.escola in p.escolas
+        && (t.ano in p.get('apoioAnos', []) || tid in p.get('apoioTurmas', []));
+    }
+    // dono da turma ou professor de EE que a apoia
+    function profDaTurma(tid) { return entrou() && (turmaDe(tid).prof == eu() || apoia(tid)); }
+    function autoAprovado(agr) {
       return request.auth.token.email_verified == true
-        && request.auth.token.email.lower().matches('.*@alapraia[.]edu[.]pt$');
+        && request.auth.token.email.lower().matches('.*@alapraia[.]edu[.]pt$')
+        && agr == '170690';
     }
 
     match /admins/{uid} {
@@ -30,17 +44,29 @@ service cloud.firestore {
       allow list: if eAdmin();
       allow create: if entrou() && uid == eu()
         && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 40
+        && request.resource.data.agrupamento is string
         && (
           (request.resource.data.papel == 'aluno' && request.resource.data.consentimento == true
-            && request.resource.data.keys().hasOnly(['papel', 'nome', 'ano', 'consentimento', 'criado']))
-          || (request.resource.data.papel == 'prof' && request.resource.data.profOk == emailEscola()
-            && request.resource.data.keys().hasOnly(['papel', 'nome', 'anos', 'disciplinas', 'profOk', 'criado']))
+            && request.resource.data.escola is string
+            && request.resource.data.keys().hasOnly(['papel', 'nome', 'agrupamento', 'escola', 'ano', 'consentimento', 'criado']))
+          || (request.resource.data.papel == 'prof'
+            && request.resource.data.escolas is list && request.resource.data.escolas.size() > 0
+            && request.resource.data.apoioAnos is list && request.resource.data.apoioTurmas is list
+            && request.resource.data.profOk == autoAprovado(request.resource.data.agrupamento)
+            && request.resource.data.keys().hasOnly(['papel', 'nome', 'agrupamento', 'escolas', 'anos', 'disciplinas', 'ee', 'apoioAnos', 'apoioTurmas', 'email', 'profOk', 'criado']))
         );
       allow update: if entrou() && (
-          (uid == eu() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['papel', 'profOk', 'consentimento']))
+          (uid == eu()
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['papel', 'consentimento', 'email'])
+            && (
+              // mudar de agrupamento, escolas ou estatuto de EE volta a pedir aprovação (exceto contas da escola)
+              (request.resource.data.diff(resource.data).affectedKeys().hasAny(['agrupamento', 'escolas', 'ee'])
+                && (resource.data.papel != 'prof' || request.resource.data.profOk == autoAprovado(request.resource.data.agrupamento)))
+              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['agrupamento', 'escolas', 'ee', 'profOk'])
+            ))
           || (eAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profOk']))
         );
-      allow delete: if entrou() && uid == eu();
+      allow delete: if entrou() && (uid == eu() || eAdmin());
 
       match /fichas/{codigo} {
         allow read, write: if entrou() && uid == eu();
@@ -49,14 +75,16 @@ service cloud.firestore {
 
     match /turmas/{tid} {
       allow read: if entrou();
-      allow create: if eProf() && request.resource.data.prof == eu();
+      allow create: if eProf() && request.resource.data.prof == eu()
+        && request.resource.data.escola in perfil().escolas;
       allow update: if entrou() && resource.data.prof == eu() && request.resource.data.prof == eu();
       allow delete: if entrou() && resource.data.prof == eu();
 
       match /membros/{uid} {
-        allow get: if entrou() && (uid == eu() || turmaDe(tid).prof == eu());
-        allow list: if entrou() && turmaDe(tid).prof == eu();
+        allow get: if entrou() && (uid == eu() || profDaTurma(tid));
+        allow list: if profDaTurma(tid);
         allow create: if eAluno() && uid == eu()
+          && turmaDe(tid).escola == perfil().escola
           && request.resource.data.estado == 'pedido'
           && request.resource.data.keys().hasOnly(['nome', 'estado', 'criado']);
         allow update: if entrou() && turmaDe(tid).prof == eu()
@@ -67,18 +95,18 @@ service cloud.firestore {
     }
 
     match /trabalhos/{wid} {
-      allow read: if entrou() && (resource.data.prof == eu() || aceiteEm(resource.data.turma));
+      allow read: if entrou() && (resource.data.prof == eu() || aceiteEm(resource.data.turma) || profDaTurma(resource.data.turma));
       allow create: if eProf() && request.resource.data.prof == eu()
-        && turmaDe(request.resource.data.turma).prof == eu()
+        && profDaTurma(request.resource.data.turma)
         && request.resource.data.fichas is list && request.resource.data.fichas.size() <= 5;
       allow delete: if entrou() && resource.data.prof == eu();
     }
 
     // Galeria de projetos: cada aluno publica o seu projeto depois de entregar; só o veem os colegas da MESMA turma
-    // que também já publicaram o projeto do MESMO tema (qualquer nível), e o professor da turma.
+    // que também já publicaram o projeto do MESMO tema (qualquer nível), e os professores da turma.
     match /galeria/{gid} {
       allow read: if entrou() && (resource == null || resource.data.aluno == eu()
-        || turmaDe(resource.data.turma).prof == eu()
+        || profDaTurma(resource.data.turma)
         || exists(/databases/$(database)/documents/galeria/$(resource.data.turma + '_' + resource.data.tema + '_' + eu())));
       allow create, update: if eAluno()
         && request.resource.data.aluno == eu()
@@ -88,22 +116,23 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.tema == request.resource.data.tema
         && get(/databases/$(database)/documents/entregas/$(request.resource.data.trabalho + '_' + eu())).data.estado == 'entregue'
         && request.resource.data.nome is string && request.resource.data.nome.size() <= 20 && !request.resource.data.nome.matches('.* .*');
-      allow delete: if entrou() && (resource.data.aluno == eu() || turmaDe(resource.data.turma).prof == eu());
+      allow delete: if entrou() && (resource.data.aluno == eu() || profDaTurma(resource.data.turma));
     }
 
     match /entregas/{eid} {
-      allow read: if entrou() && (resource == null || resource.data.aluno == eu() || resource.data.prof == eu());
+      allow read: if entrou() && (resource == null || resource.data.aluno == eu() || resource.data.prof == eu() || profDaTurma(resource.data.turma));
       allow create: if eAluno()
         && request.resource.data.aluno == eu()
         && eid == request.resource.data.trabalho + '_' + eu()
         && request.resource.data.estado == 'em curso'
         && request.resource.data.prof == get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.prof
-        && aceiteEm(get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.turma);
+        && request.resource.data.turma == get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.turma
+        && aceiteEm(request.resource.data.turma);
       allow update: if entrou() && (
           (resource.data.aluno == eu() && resource.data.estado != 'entregue'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feitas', 'atualizado', 'estado', 'entregueEm'])
             && request.resource.data.estado in ['em curso', 'entregue'])
-          || (resource.data.prof == eu()
+          || ((resource.data.prof == eu() || profDaTurma(resource.data.turma))
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comentario', 'visto', 'estado'])
             && request.resource.data.estado in ['em curso', 'entregue'])
         );
@@ -111,7 +140,8 @@ service cloud.firestore {
 
       match /respostas/{n} {
         allow read: if entrou() && (get(/databases/$(database)/documents/entregas/$(eid)).data.aluno == eu()
-          || get(/databases/$(database)/documents/entregas/$(eid)).data.prof == eu());
+          || get(/databases/$(database)/documents/entregas/$(eid)).data.prof == eu()
+          || profDaTurma(get(/databases/$(database)/documents/entregas/$(eid)).data.turma));
         allow create, update: if entrou() && get(/databases/$(database)/documents/entregas/$(eid)).data.aluno == eu()
           && get(/databases/$(database)/documents/entregas/$(eid)).data.estado != 'entregue';
         allow delete: if entrou() && get(/databases/$(database)/documents/entregas/$(eid)).data.aluno == eu();

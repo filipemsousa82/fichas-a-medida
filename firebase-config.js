@@ -12,3 +12,5 @@ window.FIREBASE_CONFIG = {
 window.LOGIN_APPLE = false;
 /* Contas de professor com email deste domínio (login Google da escola) ficam logo aprovadas; as outras esperam pela aprovação de um admin. */
 window.DOMINIO_ESCOLA = "alapraia.edu.pt";
+/* Agrupamento cujos professores com email da escola ficam aprovados logo (AE da Alapraia). */
+window.AGRUPAMENTO_ESCOLA = "170690";

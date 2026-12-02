@@ -365,3 +365,20 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 .modos:empty { display: none; }
 .galeria-aviso { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--marca2-fraco); border: 1px solid var(--marca2); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
 .galeria-aviso span:nth-child(2) { flex: 1; min-width: 12em; }
+
+/* Escolha da escola e professor de EE */
+.resultados { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 340px; overflow: auto; }
+.resultados button { width: 100%; text-align: left; border: 1px solid var(--linha); background: var(--superficie); border-radius: 10px; padding: 9px 12px; cursor: pointer; display: grid; gap: 2px; }
+.resultados button:hover { border-color: var(--acento); }
+.resultados small { color: var(--suave); }
+.agr-escolhido { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--acento-fraco); border-radius: 12px; padding: 10px 12px; flex-wrap: wrap; }
+.agr-escolhido span { display: grid; min-width: 0; } .agr-escolhido small { color: var(--suave); }
+.lista-escolas { display: grid; gap: 6px; }
+.escola-opc { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border: 2px solid var(--linha); background: var(--superficie); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 1rem; }
+.escola-opc[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-fraco); font-weight: 700; }
+.escola-opc small { color: var(--suave); font-weight: 400; }
+.interruptor { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--linha); border-radius: 12px; padding: 12px; cursor: pointer; font-weight: 400 !important; }
+.interruptor input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.interruptor span { display: grid; gap: 2px; } .interruptor small { color: var(--suave); }
+.interruptor:has(input:checked) { border-color: var(--acento); background: var(--acento-fraco); }
+.t-info small { display: block; }

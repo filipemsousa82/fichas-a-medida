@@ -78,14 +78,19 @@ const Conta = (() => {
   // ---- Perfil ----
   const dominioEscola = () => (window.DOMINIO_ESCOLA || "").toLowerCase();
   const emailEscola = () => !!(utilizador && utilizador.email && utilizador.emailVerified && dominioEscola() && utilizador.email.toLowerCase().endsWith("@" + dominioEscola()));
+  const autoAprovado = (agr) => emailEscola() && agr === window.AGRUPAMENTO_ESCOLA;
   async function criarPerfil(dados) {
-    const base = { papel: dados.papel, nome: dados.nome, criado: FV.serverTimestamp() };
-    if (dados.papel === "aluno") Object.assign(base, { ano: dados.ano, consentimento: dados.consentimento });
-    else Object.assign(base, { anos: dados.anos, disciplinas: dados.disciplinas, profOk: emailEscola() });
+    const base = { papel: dados.papel, nome: dados.nome, agrupamento: dados.agrupamento, criado: FV.serverTimestamp() };
+    if (dados.papel === "aluno") Object.assign(base, { escola: dados.escola, ano: dados.ano, consentimento: dados.consentimento });
+    else Object.assign(base, { escolas: dados.escolas, anos: dados.anos, disciplinas: dados.disciplinas, ee: !!dados.ee, apoioAnos: dados.apoioAnos || [], apoioTurmas: [],
+      email: utilizador.email || "", profOk: autoAprovado(dados.agrupamento) });
     await db.collection("users").doc(utilizador.uid).set(base);
     await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
   }
-  async function editarPerfil(campos) { await db.collection("users").doc(utilizador.uid).update(campos); await carregarPerfil(); }
+  async function editarPerfil(campos) {
+    if (perfil.papel === "prof" && ["agrupamento", "escolas", "ee"].some((k) => k in campos)) campos.profOk = autoAprovado(campos.agrupamento || perfil.agrupamento);
+    await db.collection("users").doc(utilizador.uid).update(campos); await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
+  }
 
   // ---- Adaptações do professor ----
   const docFichas = (c) => db.collection("users").doc(utilizador.uid).collection("fichas").doc(c);
@@ -108,9 +113,20 @@ const Conta = (() => {
 
   // ---- Turmas ----
   const docs = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
-  async function criarTurma(t) { const r = await db.collection("turmas").add({ ...t, prof: utilizador.uid, profNome: perfil.nome, criado: FV.serverTimestamp() }); return r.id; }
+  async function criarTurma(t) { const r = await db.collection("turmas").add({ ...t, agrupamento: perfil.agrupamento, prof: utilizador.uid, profNome: perfil.nome, criado: FV.serverTimestamp() }); return r.id; }
+  async function turmasDaEscola(escola, ano) {
+    let q = db.collection("turmas").where("escola", "==", escola); if (ano) q = q.where("ano", "==", ano);
+    return docs(await q.get()).sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+  }
+  /** Turmas que um professor de Educação Especial apoia (das suas escolas, por ano ou escolhidas uma a uma). */
+  async function turmasApoiadas() {
+    if (!perfil || !perfil.ee) return [];
+    const listas = await Promise.all((perfil.escolas || []).map((e) => turmasDaEscola(e)));
+    return listas.flat().filter((t) => t.prof !== utilizador.uid && ((perfil.apoioAnos || []).includes(t.ano) || (perfil.apoioTurmas || []).includes(t.id)));
+  }
+  async function turmasDasMinhasEscolas() { return (await Promise.all((perfil.escolas || []).map((e) => turmasDaEscola(e)))).flat().filter((t) => t.prof !== utilizador.uid); }
+  const podeVerTurma = (t) => !!t && (t.prof === utilizador.uid || (perfil.ee && perfil.profOk && (perfil.escolas || []).includes(t.escola) && ((perfil.apoioAnos || []).includes(t.ano) || (perfil.apoioTurmas || []).includes(t.id))));
   async function minhasTurmas() { return docs(await db.collection("turmas").where("prof", "==", utilizador.uid).get()).sort((a, b) => a.nome.localeCompare(b.nome, "pt")); }
-  async function turmasDoAno(ano) { return docs(await db.collection("turmas").where("ano", "==", ano).get()).sort((a, b) => a.nome.localeCompare(b.nome, "pt")); }
   async function turma(tid) { const s = await db.collection("turmas").doc(tid).get(); return s.exists ? { id: s.id, ...s.data() } : null; }
   async function apagarTurma(tid) { return db.collection("turmas").doc(tid).delete(); }
   const membros = (tid) => db.collection("turmas").doc(tid).collection("membros");
@@ -122,17 +138,15 @@ const Conta = (() => {
   async function minhasInscricoes() {
     // turmas do meu ano em que tenho pedido ou estou aceite
     if (!perfil || perfil.papel !== "aluno") return [];
-    const ts = await turmasDoAno(perfil.ano);
+    const ts = await turmasDaEscola(perfil.escola, perfil.ano);
     const est = await Promise.all(ts.map((t) => meuEstado(t.id).catch(() => null)));
     return ts.map((t, i) => ({ ...t, estado: est[i] }));
   }
 
   // ---- Trabalhos ----
   async function atribuir(t) { const r = await db.collection("trabalhos").add({ ...t, prof: utilizador.uid, profNome: perfil.nome, criado: FV.serverTimestamp() }); return r.id; }
-  async function trabalhosDaTurma(tid, comoProf) {
-    let q = db.collection("trabalhos").where("turma", "==", tid);
-    if (comoProf) q = q.where("prof", "==", utilizador.uid);
-    return docs(await q.get()).sort((a, b) => ((b.criado && b.criado.seconds) || 0) - ((a.criado && a.criado.seconds) || 0));
+  async function trabalhosDaTurma(tid) {
+    return docs(await db.collection("trabalhos").where("turma", "==", tid).get()).sort((a, b) => ((b.criado && b.criado.seconds) || 0) - ((a.criado && a.criado.seconds) || 0));
   }
   async function trabalho(wid) { const s = await db.collection("trabalhos").doc(wid).get(); return s.exists ? { id: s.id, ...s.data() } : null; }
   async function apagarTrabalho(wid) { return db.collection("trabalhos").doc(wid).delete(); }
@@ -147,7 +161,7 @@ const Conta = (() => {
   // ---- Entregas ----
   const idEntrega = (wid, uid) => `${wid}_${uid}`;
   async function entrega(wid, uid) { const s = await db.collection("entregas").doc(idEntrega(wid, uid)).get(); return s.exists ? { id: s.id, ...s.data() } : null; }
-  async function entregasDoTrabalho(wid) { return docs(await db.collection("entregas").where("trabalho", "==", wid).where("prof", "==", utilizador.uid).get()); }
+  async function entregasDoTrabalho(wid, tid) { return docs(await db.collection("entregas").where("trabalho", "==", wid).where("turma", "==", tid).get()); }
   async function respostas(eid) {
     const s = await db.collection("entregas").doc(eid).collection("respostas").get();
     const r = {}; s.docs.forEach((d) => (r[d.id] = d.data().r)); return r;
@@ -184,6 +198,8 @@ const Conta = (() => {
   // ---- Admin ----
   async function profsPorAprovar() { return docs(await db.collection("users").where("papel", "==", "prof").where("profOk", "==", false).get()); }
   async function aprovarProf(uid) { return db.collection("users").doc(uid).update({ profOk: true }); }
+  async function recusarProf(uid) { return db.collection("users").doc(uid).delete(); }
+  async function todosProfs() { return docs(await db.collection("users").where("papel", "==", "prof").get()); }
 
   // ---- Apagar conta (RGPD) ----
   async function apagarConta() {
@@ -192,7 +208,7 @@ const Conta = (() => {
       const gs = await db.collection("galeria").where("aluno", "==", uid).get(); for (const g of gs.docs) await g.ref.delete();
       const es = await db.collection("entregas").where("aluno", "==", uid).get();
       for (const e of es.docs) { const rs = await e.ref.collection("respostas").get(); for (const r of rs.docs) await r.ref.delete(); await e.ref.delete(); }
-      const ts = await turmasDoAno(perfil.ano);
+      const ts = await turmasDaEscola(perfil.escola, perfil.ano).catch(() => []);
       for (const t of ts) await membros(t.id).doc(uid).delete().catch(() => {});
     } else {
       const fs = await db.collection("users").doc(uid).collection("fichas").get(); for (const f of fs.docs) await f.ref.delete();
@@ -206,10 +222,10 @@ const Conta = (() => {
     get utilizador() { return utilizador; }, get perfil() { return perfil; }, get admin() { return admin; },
     aoMudar: (f) => ouvintes.push(f), criarPerfil, editarPerfil,
     lerEdicoes, guardarEdicao, minhasFichas,
-    criarTurma, minhasTurmas, turmasDoAno, turma, apagarTurma, listarMembros, pedirEntrada, meuEstado, aceitar, remover, minhasInscricoes,
+    criarTurma, minhasTurmas, turmasDaEscola, turmasApoiadas, turmasDasMinhasEscolas, podeVerTurma, turma, apagarTurma, listarMembros, pedirEntrada, meuEstado, aceitar, remover, minhasInscricoes,
     atribuir, trabalhosDaTurma, trabalho, apagarTrabalho, meusTrabalhos,
     entrega, entregasDoTrabalho, respostas, guardarResposta, entregar, reabrir, comentar, publicarProjeto, projetosDosColegas, temProjetoPublicado,
-    profsPorAprovar, aprovarProf, apagarConta,
+    profsPorAprovar, aprovarProf, recusarProf, todosProfs, apagarConta,
   };
 })();
 
