@@ -88,7 +88,7 @@ const Conta = (() => {
     await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
   }
   async function editarPerfil(campos) {
-    if (perfil.papel === "prof" && ["agrupamento", "escolas", "ee"].some((k) => k in campos)) campos.profOk = autoAprovado(campos.agrupamento || perfil.agrupamento);
+    if (perfil.papel === "prof" && ["agrupamento", "escolas", "ee"].some((k) => k in campos)) { const ok = autoAprovado(campos.agrupamento || perfil.agrupamento); if (ok !== perfil.profOk) campos.profOk = ok; }
     await db.collection("users").doc(utilizador.uid).update(campos); await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
   }
 

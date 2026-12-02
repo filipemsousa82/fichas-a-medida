@@ -31,6 +31,15 @@ function navNuvem() {
 function marcarNav(h) { $$(".modos a").forEach((a) => (a.getAttribute("href") === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"))); }
 
 async function rotaNuvem(h) {
+  try { return await rotaNuvemInt(h); }
+  catch (e) {
+    console.error(e);
+    $("#vista").innerHTML = `<section class="cartao formulario"><span class="porta-ic" aria-hidden="true">⚠️</span><h1>Não foi possível abrir esta página</h1>
+      <p>${esc(Conta.msg(e))}</p><p class="sub">Detalhe técnico: ${esc((e && (e.code || e.message)) || String(e))}</p>
+      <div class="barra"><button class="btn principal" onclick="location.reload()">Tentar outra vez</button><a class="btn" href="#conta">A minha conta</a></div></section>`;
+  }
+}
+async function rotaNuvemInt(h) {
   await Conta.iniciar();
   navNuvem();
   const u = Conta.utilizador, p = Conta.perfil;
@@ -40,6 +49,7 @@ async function rotaNuvem(h) {
   if (!p.agrupamento) return vCompletarEscola();
   marcarNav(h.split("-")[0]);
   if (h === "conta") return vConta();
+  if (h === "perfil") return vEditarPerfil();
   if (h === "admin" && Conta.admin) return vAdmin();
   if (p.papel === "prof") {
     if (!p.profOk && h !== "conta") return vProfPendente();
@@ -78,8 +88,8 @@ async function carregarEscolas() {
   return ESCOLAS;
 }
 const semAcentos = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const nomeEscola = (c) => (ESC_POR_COD[c] || {}).n || c;
-const nomeAgr = (c) => { const u = ESCOLAS && ESCOLAS.find((x) => x.c === c); return u ? u.n : c; };
+const nomeEscola = (c) => (c ? (ESC_POR_COD[c] || {}).n || String(c) : "Escola por indicar");
+const nomeAgr = (c) => { const u = ESCOLAS && ESCOLAS.find((x) => x.c === c); return u ? u.n : c || "Agrupamento por indicar"; };
 const curtoEscola = (c) => nomeEscola(c).replace(/^Escola Básica e Secundária /, "EBS ").replace(/^Escola Básica /, "EB ").replace(/^Escola Secundária /, "ES ").replace(/^Jardim de Infância /, "JI ").replace(/, [^,]+$/, "");
 
 /** Escolha do agrupamento e da(s) escola(s). Devolve {valor(): {agrupamento, escolas}} */
@@ -248,6 +258,7 @@ async function vTurmas() {
   const [m1, m2] = await Promise.all([Promise.all(ts.map((t) => Conta.listarMembros(t.id).catch(() => []))), Promise.all(ap.map((t) => Conta.listarMembros(t.id).catch(() => [])))]);
   v.innerHTML = `<section class="painel">
     <div class="painel-cab"><h1>As minhas turmas</h1><button class="btn principal grande" id="b-nova">＋ Nova turma</button></div>
+    ${p.ee ? "" : `<p class="nota">És professor de Educação Especial? Ativa em <a href="#perfil">Editar perfil</a> para veres as turmas que apoias.</p>`}
     ${ts.length ? `<div class="grelha">${ts.map((t, i) => cartaoTurma(t, m1[i], false)).join("")}</div>`
       : `<div class="vazio"><span class="porta-ic" aria-hidden="true">🏫</span><h2>Ainda não criaste turmas</h2><p>Cria uma turma. Os alunos da mesma escola e do mesmo ano veem-na e pedem para entrar.</p></div>`}
     ${p.ee ? `<div class="painel-cab"><div><h2 class="titulo-sec">Turmas que apoio (Educação Especial)</h2><p class="sub">${(p.apoioAnos || []).length ? "Todas as turmas do " + p.apoioAnos.map(ANO_CURTO).join(", ") + " das tuas escolas, mais as que escolheres." : "Escolhe os anos ou as turmas que apoias."}</p></div>
@@ -587,7 +598,7 @@ async function vConta() {
   v.innerHTML = `<section class="painel estreito">
     <div class="painel-cab"><div class="pessoa-cab"><span class="avatar grande" aria-hidden="true">${esc((p.nome || "?")[0])}</span><div><h1>${esc(p.nome)}</h1><p class="sub">${p.papel === "prof" ? (p.ee ? "Professor(a) de Educação Especial" : "Professor(a)") : "Aluno(a) · " + esc(ANOS_TXT(p.ano))} · ${esc(u.email || "")}</p>
       <p class="sub">🏫 ${esc(nomeAgr(p.agrupamento))}: ${(p.papel === "prof" ? p.escolas : [p.escola]).map((c) => esc(curtoEscola(c))).join(", ")}</p></div></div>
-      <button class="btn" id="b-sair">Sair</button></div>
+      <span class="barra"><a class="btn" href="#perfil">✏️ Editar perfil</a><button class="btn" id="b-sair">Sair</button></span></div>
     ${p.papel === "prof" ? `<div class="cartao"><h2>As minhas fichas adaptadas</h2><div id="l-fichas"><p class="a-carregar">A carregar…</p></div></div>` : ""}
     <div class="cartao"><h2>Privacidade</h2><p class="sub">Guardamos ${p.papel === "prof" ? "o teu nome, email, anos, disciplinas, turmas, fichas adaptadas e trabalhos" : "o teu nome, ano, turmas e respostas aos trabalhos (só o teu professor os vê)"}. <a href="#privacidade">Ler a política de privacidade</a>.</p>
       <div class="barra"><button class="btn perigo" id="b-apagar">Apagar a minha conta</button></div><p class="erro" id="c-erro" hidden></p></div>
@@ -665,4 +676,53 @@ async function vGaleria(w) {
     $$(".cab-escola, .ref", fo).forEach((x) => x.remove());
     $("#g-ver").scrollIntoView({ behavior: "smooth" });
   }));
+}
+
+// ---------- Editar perfil ----------
+async function vEditarPerfil() {
+  const v = $("#vista"), p = Conta.perfil; v.innerHTML = `<p class="a-carregar">A preparar…</p>`;
+  await carregarEscolas();
+  const prof = p.papel === "prof";
+  const anos = new Set(p.anos || []), discs = new Set(p.disciplinas || []), apoio = new Set(p.apoioAnos || []); let ee = !!p.ee, anoAluno = p.ano;
+  const todas = [...new Set(INDICE.flatMap((a) => a.disciplinas.map((d) => d.disciplina)))].sort((a, b) => a.localeCompare(b, "pt"));
+  const chipsAnos = (id, set) => `<div class="chips grandes" id="${id}">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${set.has(a.id)}">${ANO_CURTO(a.id)}</button>`).join("")}</div>`;
+  v.innerHTML = `<form class="cartao formulario largo" id="f-editar" novalidate>
+    <a class="voltar" href="#conta">← A minha conta</a>
+    <h1>Editar perfil</h1>
+    <label for="p-nome">Nome</label><input id="p-nome" maxlength="40" value="${esc(p.nome)}">
+    <span class="rotulo">Escola</span><div id="seletor"></div>
+    ${prof ? `
+      <label class="interruptor"><input type="checkbox" id="p-ee" ${ee ? "checked" : ""}> <span><b>Sou professor de Educação Especial</b><small>Tens acesso às turmas que apoias, mesmo que tenham sido criadas por outros professores.</small></span></label>
+      <div id="p-ee-anos" ${ee ? "" : "hidden"}><span class="rotulo">Que anos apoias? <small>(todas as turmas desses anos nas tuas escolas)</small></span>${chipsAnos("p-apoio", apoio)}</div>
+      <span class="rotulo">Que anos lecionas?</span>${chipsAnos("p-anos", anos)}
+      <span class="rotulo">Que disciplinas?</span>
+      <div class="chips" id="p-discs">${todas.map((d) => `<button type="button" class="chip disc" data-v="${esc(d)}" aria-pressed="${discs.has(d)}">${discVisual(d).ic} ${esc(d)}</button>`).join("")}</div>`
+    : `<span class="rotulo">Ano</span><div class="chips grandes" id="p-ano">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === anoAluno}">${ANO_CURTO(a.id)}</button>`).join("")}</div>`}
+    <p class="nota" id="p-aviso" hidden>Mudar de escola ou ativar a Educação Especial pode precisar de nova aprovação do administrador (exceto contas da escola).</p>
+    <p class="erro" id="p-erro" hidden></p>
+    <button class="btn principal grande" type="submit">Guardar</button></form>`;
+  const s = seletorEscola($("#seletor"), { multi: prof, inicial: { agrupamento: p.agrupamento, escolas: prof ? p.escolas || [] : p.escola ? [p.escola] : [] } });
+  const multi = (id, set) => { const el = $(id); if (el) el.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; const x = b.dataset.v; set.has(x) ? set.delete(x) : set.add(x); b.setAttribute("aria-pressed", set.has(x)); }; };
+  multi("#p-anos", anos); multi("#p-discs", discs); multi("#p-apoio", apoio);
+  if ($("#p-ano")) $("#p-ano").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; anoAluno = b.dataset.v; $$("#p-ano .chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+  if ($("#p-ee")) $("#p-ee").onchange = (e) => { ee = e.target.checked; $("#p-ee-anos").hidden = !ee; $("#p-aviso").hidden = false; };
+  $("#f-editar").onsubmit = async (e) => {
+    e.preventDefault();
+    const x = s.valor(), erro = (t) => { const q = $("#p-erro"); q.hidden = false; q.textContent = t; }, nome = $("#p-nome").value.trim().replace(/\s+/g, " ");
+    if (!nome || (!prof && nome.split(" ").length < 2)) return erro(prof ? "Escreve o teu nome." : "Escreve o primeiro e o último nome.");
+    if (!x.agrupamento || !x.escolas.length) return erro("Escolhe o agrupamento e a escola.");
+    const campos = { nome };
+    if (prof) {
+      if (x.agrupamento !== p.agrupamento) campos.agrupamento = x.agrupamento;
+      if (JSON.stringify([...x.escolas].sort()) !== JSON.stringify([...(p.escolas || [])].sort())) campos.escolas = x.escolas;
+      if (ee !== !!p.ee) campos.ee = ee;
+      Object.assign(campos, { anos: [...anos], disciplinas: [...discs], apoioAnos: ee ? [...apoio] : [] });
+    } else {
+      if (x.agrupamento !== p.agrupamento) campos.agrupamento = x.agrupamento;
+      if (x.escolas[0] !== p.escola) campos.escola = x.escolas[0];
+      if (anoAluno) campos.ano = anoAluno;
+    }
+    try { await Conta.editarPerfil(campos); avisar("Perfil guardado."); location.hash = prof ? "turmas" : "trabalhos"; }
+    catch (y) { erro(Conta.msg(y)); }
+  };
 }
