@@ -224,7 +224,7 @@ function tornarInterativa(folha, respostas, aoMudar, pre) {
   caixas.forEach((c) => {
     const h = +(c.dataset.h || c.getAttribute("height") || 200);
     const box = document.createElement("div"); box.className = "desenho modo-escrever";
-    const cv = document.createElement("canvas"); cv.height = h * 2; cv.width = 1400; cv.style.height = h + "px";
+    const cv = document.createElement("canvas"); cv.height = h * 2; cv.width = 1000; cv.style.height = h + "px";
     const ta = document.createElement("textarea"); ta.setAttribute("aria-label", "Escrever na caixa");
     box.append(cv, ta);
     const ferr = document.createElement("div"); ferr.className = "desenho-ferr";
@@ -305,16 +305,17 @@ const ESTADO = ler("nee:prof", { ai: 9, di: 0, ti: 0, pi: 0 });
 let fichaAtual = 0;
 
 function marcarModo(m) {
-  $("#tab-professor").toggleAttribute("aria-current", false); $("#tab-aluno").toggleAttribute("aria-current", false);
-  if (m) $("#tab-" + m).setAttribute("aria-current", "page");
+  if (Conta.ativo()) return;
+  $$(".modos a").forEach((a) => a.removeAttribute("aria-current"));
+  if (m && $("#tab-" + m)) $("#tab-" + m).setAttribute("aria-current", "page");
 }
 function rota() {
   const h = location.hash.slice(1);
   if (window.speechSynthesis) speechSynthesis.cancel();
+  if (Conta.ativo()) return rotaNuvem(h);
   if (h === "professor") return vistaProfessor();
   if (h === "aluno") return vistaAlunoEntrada();
-  if (h === "conta") return vistaConta();
-  if (/^t-(\d{6}|\d{8})$/.test(h)) return vistaAlunoTarefa(h.slice(2));
+  if (/^t-\d{6}$/.test(h)) return vistaAlunoTarefa(h.slice(2));
   return vistaInicio();
 }
 
@@ -375,7 +376,7 @@ async function vistaProfessor() {
         <button class="btn" id="b-repor" hidden>↺ Repor original</button>
         <button class="btn" id="b-imprimir">🖨️ Imprimir as 5</button>
         <button class="btn" id="b-word">⬇️ Word (as 5)</button>
-        <button class="btn principal" id="b-tarefa">🔢 Dar ao aluno</button>
+        <button class="btn principal" id="b-tarefa">${Conta.ativo() ? "📌 Dar à turma" : "🔢 Dar ao aluno"}</button>
       </div>
       <p class="estado-edicao" id="estado-edicao"></p>
       <div class="painel-tarefa" id="painel-tarefa" hidden>
@@ -450,24 +451,16 @@ async function vistaProfessor() {
   };
   let link = "";
   $("#b-tarefa").onclick = async () => {
+    if (Conta.ativo()) {
+      return dlgAtribuir({ titulo: tema, sub, base: codigo, perfil: `${perfil.grupo} ${perfil.nome}`, disciplina: dI.disciplina, ano: ano.id,
+        fichas: fichas.map((f, i) => html(i)), fs: fichas.map((f) => f.fs), titulos: fichas.map((f) => f.titulo), pre: !!d.pre });
+    }
     const p = $("#painel-tarefa");
     if (!p.hidden) { p.hidden = true; return; }
-    const adaptada = Object.keys(ed).length > 0;
-    let cod = codigo, nota = "O aluno recebe as fichas originais. No fim, carrega em «Entregar» e envia-te o ficheiro.";
-    if (adaptada && naConta()) {
-      $("#b-tarefa").disabled = true;
-      try {
-        cod = await Conta.criarTarefa(codigo, fichas.map((f, i) => html(i)), { titulo: tema, sub });
-        nota = "Este código é só desta versão adaptada. O aluno recebe as fichas tal como estão agora; se as mudares depois, cria um código novo. Os códigos ficam em «A minha conta».";
-      } catch (e) { avisar(e.message || "Não foi possível criar o código."); $("#b-tarefa").disabled = false; return; }
-      $("#b-tarefa").disabled = false;
-    } else if (adaptada) {
-      nota = Conta.ativo() ? "Atenção: este código dá as fichas ORIGINAIS. Para o aluno receber a tua versão adaptada, entra na tua conta e carrega outra vez em «Dar ao aluno»."
-        : "Atenção: este código dá as fichas originais, sem as tuas adaptações.";
-    }
-    link = location.href.split("#")[0] + "#t-" + cod;
-    $("#tarefa-tit").textContent = cod.length === 8 ? "Código da versão adaptada" : "Código para o aluno";
-    $("#tarefa-cod").textContent = mostrarCodigo(cod); $("#lig").textContent = link; $("#tarefa-nota").textContent = nota; p.hidden = false;
+    const nota = Object.keys(ed).length ? "Atenção: este código dá as fichas originais, sem as tuas adaptações." : "O aluno recebe as fichas originais. No fim, carrega em «Entregar» e envia-te o ficheiro.";
+    link = location.href.split("#")[0] + "#t-" + codigo;
+    $("#tarefa-tit").textContent = "Código para o aluno";
+    $("#tarefa-cod").textContent = mostrarCodigo(codigo); $("#lig").textContent = link; $("#tarefa-nota").textContent = nota; p.hidden = false;
   };
   $("#b-copiar").onclick = async () => {
     try { await navigator.clipboard.writeText(link); avisar("Ligação copiada."); }
@@ -484,11 +477,10 @@ function abrirLogin() {
   const desenhar = (erro = "", ok = "") => {
     dlg.innerHTML = `<form method="dialog" class="dlg-in" id="f-login" novalidate>
       <div class="dlg-cab"><h2>${modo === "entrar" ? "Entrar" : "Criar conta"}</h2><button type="button" class="fechar" id="dlg-fechar" aria-label="Fechar">✕</button></div>
-      <p class="dlg-sub">A conta é para professores: guarda as tuas versões adaptadas das fichas. Os alunos não precisam de conta.</p>
+      <p class="dlg-sub">Entra com a tua conta Google ou com email. Da primeira vez escolhes se és professor ou aluno.</p>
       <button type="button" class="btn fornecedor" id="l-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com Google</button>
       ${window.LOGIN_APPLE ? `<button type="button" class="btn fornecedor" id="l-apple"><svg width="16" height="18" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.3zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>Continuar com Apple</button>` : ""}
       <div class="ou"><span>ou com email</span></div>
-      ${modo === "criar" ? `<label for="l-nome">Nome</label><input id="l-nome" autocomplete="name" placeholder="Ex.: Filipe Sousa">` : ""}
       <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" required>
       <label for="l-pw">Palavra-passe</label><input id="l-pw" type="password" autocomplete="${modo === "criar" ? "new-password" : "current-password"}" minlength="6" required>
       ${modo === "criar" ? `<small class="dlg-sub">Pelo menos 6 caracteres.</small>` : ""}
@@ -499,9 +491,9 @@ function abrirLogin() {
         ${modo === "entrar" ? `<button type="button" class="ligar" id="l-esqueci">Esqueci-me da palavra-passe</button><span>Não tens conta? <button type="button" class="ligar" id="l-trocar">Criar conta</button></span>`
           : `<span>Já tens conta? <button type="button" class="ligar" id="l-trocar">Entrar</button></span>`}
       </div>
-      <p class="dlg-sub pequeno">Guardamos só o teu nome, email e as fichas que adaptares. Não escrevas nomes de alunos nas fichas.</p>
+      <p class="dlg-sub pequeno">Guardamos o mínimo. <a href="#privacidade">Política de privacidade</a></p>
     </form>`;
-    const correr = async (f) => { try { await f(); dlg.close(); avisar("Sessão iniciada."); } catch (e) { desenhar(Conta.msg(e)); } };
+    const correr = async (f) => { try { await f(); dlg.close(); avisar("Sessão iniciada."); rota(); } catch (e) { desenhar(Conta.msg(e)); } };
     $("#dlg-fechar", dlg).onclick = () => dlg.close();
     $("#l-google", dlg).onclick = () => correr(Conta.google);
     if ($("#l-apple", dlg)) $("#l-apple", dlg).onclick = () => correr(Conta.apple);
@@ -512,56 +504,11 @@ function abrirLogin() {
     };
     $("#f-login", dlg).onsubmit = (e) => {
       e.preventDefault();
-      const em = $("#l-email", dlg).value.trim(), pw = $("#l-pw", dlg).value, nome = $("#l-nome", dlg) ? $("#l-nome", dlg).value.trim() : "";
-      correr(() => (modo === "criar" ? Conta.criarConta(nome, em, pw) : Conta.entrarEmail(em, pw)));
+      const em = $("#l-email", dlg).value.trim(), pw = $("#l-pw", dlg).value;
+      correr(() => (modo === "criar" ? Conta.criarConta(em, pw) : Conta.entrarEmail(em, pw)));
     };
   };
   desenhar(); dlg.showModal();
-}
-
-function atualizarBotaoConta() {
-  const b = $("#b-conta"); if (!b) return;
-  if (!Conta.ativo()) { b.hidden = true; return; }
-  b.hidden = false;
-  const u = Conta.utilizador;
-  b.textContent = u ? (u.displayName || u.email || "A minha conta").split(" ")[0] : "Entrar";
-  b.title = u ? "A minha conta" : "Entrar ou criar conta";
-}
-
-async function vistaConta() {
-  marcarModo("professor");
-  await Conta.iniciar();
-  const u = Conta.utilizador, v = $("#vista");
-  if (!u) {
-    v.innerHTML = `<section class="aluno-entrada"><div><h1>A minha conta</h1><p>Entra para veres as tuas fichas adaptadas e os códigos que deste aos alunos.</p></div>
-      <div class="cartao"><button class="btn principal" id="b-entrar-c">Entrar ou criar conta</button></div></section>`;
-    $("#b-entrar-c").onclick = abrirLogin; return;
-  }
-  v.innerHTML = `<section class="conta">
-    <div class="conta-cab"><div><h1>${esc(u.displayName || "A minha conta")}</h1><p class="sub">${esc(u.email || "")}</p></div>
-      <button class="btn" id="b-sair">Sair</button></div>
-    <div class="cartao"><h2>As minhas fichas adaptadas</h2><div id="l-fichas"><p class="a-carregar">A carregar…</p></div></div>
-    <div class="cartao"><h2>Códigos dados aos alunos</h2><p class="sub">Cada código dá ao aluno a versão adaptada tal como estava quando o criaste. Apaga os que já não usas.</p><div id="l-tarefas"><p class="a-carregar">A carregar…</p></div></div>
-  </section>`;
-  $("#b-sair").onclick = async () => { await Conta.sair(); location.hash = "inicio"; avisar("Sessão terminada."); };
-  try {
-    const fs = await Conta.minhasFichas();
-    $("#l-fichas").innerHTML = fs.length ? `<ul class="recentes">${fs.map((f) => `<li><button data-abrir="${f.codigo}"><span>${esc(f.titulo || "Ficha")}</span><small>${esc(f.sub || "")} · ${Object.keys(f.f).length} de 5 adaptadas</small></button></li>`).join("")}</ul>`
-      : `<p class="sub">Ainda não adaptaste nenhuma ficha. No modo Professor, abre um tema e carrega em «Adaptar texto».</p>`;
-    $$("[data-abrir]").forEach((b) => (b.onclick = () => { const k = lerCodigo(b.dataset.abrir); if (!k) return; Object.assign(ESTADO, { ai: k.ai, di: k.di, ti: k.ti, pi: k.pi }); location.hash = "professor"; }));
-  } catch (e) { $("#l-fichas").innerHTML = `<p class="erro">Não foi possível carregar. Verifica a internet.</p>`; }
-  const tarefas = async () => {
-    try {
-      const ts = await Conta.minhasTarefas();
-      $("#l-tarefas").innerHTML = ts.length ? `<ul class="tarefas">${ts.map((t) => `<li><span class="codigo-mini">${mostrarCodigo(t.codigo)}</span><span class="t-info"><b>${esc(t.titulo || "")}</b><small>${esc(t.sub || "")}${t.criado ? " · " + new Date(t.criado.seconds * 1000).toLocaleDateString("pt-PT") : ""}</small></span><button class="btn" data-apagar="${t.codigo}">Apagar</button></li>`).join("")}</ul>`
-        : `<p class="sub">Ainda não deste nenhuma versão adaptada a alunos.</p>`;
-      $$("[data-apagar]").forEach((b) => (b.onclick = async () => {
-        if (b.dataset.confirmar !== "1") { b.dataset.confirmar = "1"; b.textContent = "Confirmar"; b.classList.add("perigo"); return; }
-        await Conta.apagarTarefa(b.dataset.apagar); avisar("Código apagado. Deixa de funcionar para o aluno."); tarefas();
-      }));
-    } catch (e) { $("#l-tarefas").innerHTML = `<p class="erro">Não foi possível carregar. Verifica a internet.</p>`; }
-  };
-  tarefas();
 }
 
 // ---------- Aluno ----------
@@ -569,7 +516,7 @@ function vistaAlunoEntrada(erro) {
   marcarModo("aluno");
   const rec = ler("nee:recentes", []);
   $("#vista").innerHTML = `<section class="aluno-entrada">
-    <div><h1>Olá! Qual é o teu código?</h1><p>O professor deu-te um código com 6 ou 8 números.</p></div>
+    <div><h1>Olá! Qual é o teu código?</h1><p>O professor deu-te um código com 6 números.</p></div>
     <form class="cartao" id="f-codigo" autocomplete="off">
       <label for="codigo">Código</label>
       <input class="codigo-in" id="codigo" inputmode="numeric" maxlength="10" placeholder="000 000" aria-describedby="cod-erro">
@@ -582,7 +529,7 @@ function vistaAlunoEntrada(erro) {
   </section>`;
   $("#f-codigo").onsubmit = (e) => {
     e.preventDefault(); const c = $("#codigo").value.replace(/\D/g, "");
-    if (!(c.length === 8 && Conta.ativo()) && !lerCodigo(c)) { const p = $("#cod-erro"); p.hidden = false; p.textContent = "Esse código não existe. Confirma os números com o professor."; return; }
+    if (!lerCodigo(c)) { const p = $("#cod-erro"); p.hidden = false; p.textContent = "Esse código não existe. Confirma os números com o professor."; return; }
     location.hash = "t-" + c;
   };
   $$(".recentes button").forEach((b) => (b.onclick = () => (location.hash = "t-" + b.dataset.c)));
@@ -591,13 +538,7 @@ function vistaAlunoEntrada(erro) {
 
 async function vistaAlunoTarefa(c) {
   marcarModo("aluno");
-  let adaptada = null;
-  if (c.length === 8) {
-    $("#vista").innerHTML = `<p class="a-carregar">A abrir…</p>`;
-    try { adaptada = await Conta.lerTarefa(c); } catch (e) { return vistaAlunoEntrada("Não consegui abrir esse código. Verifica a internet e tenta outra vez."); }
-    if (!adaptada) return vistaAlunoEntrada("Esse código não existe ou já foi apagado. Confirma os números com o professor.");
-  }
-  const k = lerCodigo(adaptada ? adaptada.base : c);
+  const k = lerCodigo(c);
   if (!k) return vistaAlunoEntrada("Esse código não existe. Confirma os números com o professor.");
   const ano = INDICE[k.ai], dI = ano.disciplinas[k.di], perfil = PERFIS[k.pi];
   const v = $("#vista");
@@ -617,7 +558,6 @@ async function vistaAlunoTarefa(c) {
   let d;
   try { d = await carregarDisc(ano.id, dI.id); } catch (e) { $("#moldura").innerHTML = `<p class="erro">Não consegui abrir as fichas. Verifica a internet e tenta outra vez.</p>`; return; }
   const fichas = montarFichas(d, k.ti, perfil);
-  if (adaptada) fichas.forEach((f, i) => { if (adaptada.fichas && adaptada.fichas[i]) f.html = limparHtml(adaptada.fichas[i]); });
   const rec = ler("nee:recentes", []).filter((r) => r.c !== c);
   rec.unshift({ c, tema: dI.temas[k.ti], sub: `${ano.ano} · ${dI.disciplina}` }); guardar("nee:recentes", rec.slice(0, 6));
 
@@ -689,8 +629,6 @@ async function vistaAlunoTarefa(c) {
   addEventListener("hashchange", () => { fichaAtual = 0; rota(); window.scrollTo(0, 0); });
   const bc = $("#b-conta");
   if (bc) bc.onclick = () => (Conta.utilizador ? (location.hash = "conta") : abrirLogin());
-  atualizarBotaoConta();
-  Conta.aoMudar(() => { atualizarBotaoConta(); const h = location.hash.slice(1); if (h === "professor" || h === "conta") rota(); });
+  if (Conta.ativo()) { $("#vista").innerHTML = `<p class="a-carregar">A entrar…</p>`; await Conta.iniciar(); Conta.aoMudar(() => rota()); }
   rota();
-  Conta.iniciar().then(atualizarBotaoConta);
 })();

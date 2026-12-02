@@ -1,24 +1,104 @@
 rules_version = '2';
-// Fichas à Medida: cada professor só vê e muda as suas adaptações; os códigos adaptados
-// podem ser lidos por quem tem o código (alunos sem conta), mas só o dono os cria, muda ou apaga.
+// Fichas à Medida — regras de segurança.
+// Professores: só veem e mudam as suas adaptações, turmas, trabalhos e as entregas dos seus trabalhos.
+// Alunos: só veem a sua conta, os trabalhos das turmas onde foram aceites e as suas próprias entregas.
+// Contas de professor fora do domínio da escola ficam por aprovar (profOk=false) até um admin as aprovar.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{documento=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function entrou() { return request.auth != null; }
+    function eu() { return request.auth.uid; }
+    function perfil() { return get(/databases/$(database)/documents/users/$(eu())).data; }
+    function eAdmin() { return entrou() && exists(/databases/$(database)/documents/admins/$(eu())); }
+    function eProf() { return entrou() && perfil().papel == 'prof' && perfil().profOk == true; }
+    function eAluno() { return entrou() && perfil().papel == 'aluno'; }
+    function turmaDe(tid) { return get(/databases/$(database)/documents/turmas/$(tid)).data; }
+    function aceiteEm(tid) {
+      return exists(/databases/$(database)/documents/turmas/$(tid)/membros/$(eu()))
+        && get(/databases/$(database)/documents/turmas/$(tid)/membros/$(eu())).data.estado == 'aceite';
     }
-    match /tarefas/{codigo} {
-      allow get: if true;
-      allow list: if request.auth != null && resource.data.dono == request.auth.uid;
-      allow create: if request.auth != null
-        && request.resource.data.dono == request.auth.uid
-        && codigo.matches('^[0-9]{8}$')
-        && request.resource.data.fichas is list
-        && request.resource.data.fichas.size() <= 5;
-      allow update: if request.auth != null && resource.data.dono == request.auth.uid
-        && request.resource.data.dono == resource.data.dono
-        && request.resource.data.fichas is list
-        && request.resource.data.fichas.size() <= 5;
-      allow delete: if request.auth != null && resource.data.dono == request.auth.uid;
+    function emailEscola() {
+      return request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@alapraia[.]edu[.]pt$');
+    }
+
+    match /admins/{uid} {
+      allow get: if entrou() && uid == eu();
+    }
+
+    match /users/{uid} {
+      allow get: if entrou() && (uid == eu() || eAdmin());
+      allow list: if eAdmin();
+      allow create: if entrou() && uid == eu()
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 40
+        && (
+          (request.resource.data.papel == 'aluno' && request.resource.data.consentimento == true
+            && request.resource.data.keys().hasOnly(['papel', 'nome', 'ano', 'consentimento', 'criado']))
+          || (request.resource.data.papel == 'prof' && request.resource.data.profOk == emailEscola()
+            && request.resource.data.keys().hasOnly(['papel', 'nome', 'anos', 'disciplinas', 'profOk', 'criado']))
+        );
+      allow update: if entrou() && (
+          (uid == eu() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['papel', 'profOk', 'consentimento']))
+          || (eAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profOk']))
+        );
+      allow delete: if entrou() && uid == eu();
+
+      match /fichas/{codigo} {
+        allow read, write: if entrou() && uid == eu();
+      }
+    }
+
+    match /turmas/{tid} {
+      allow read: if entrou();
+      allow create: if eProf() && request.resource.data.prof == eu();
+      allow update: if entrou() && resource.data.prof == eu() && request.resource.data.prof == eu();
+      allow delete: if entrou() && resource.data.prof == eu();
+
+      match /membros/{uid} {
+        allow get: if entrou() && (uid == eu() || turmaDe(tid).prof == eu());
+        allow list: if entrou() && turmaDe(tid).prof == eu();
+        allow create: if eAluno() && uid == eu()
+          && request.resource.data.estado == 'pedido'
+          && request.resource.data.keys().hasOnly(['nome', 'estado', 'criado']);
+        allow update: if entrou() && turmaDe(tid).prof == eu()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+          && request.resource.data.estado == 'aceite';
+        allow delete: if entrou() && (uid == eu() || turmaDe(tid).prof == eu());
+      }
+    }
+
+    match /trabalhos/{wid} {
+      allow read: if entrou() && (resource.data.prof == eu() || aceiteEm(resource.data.turma));
+      allow create: if eProf() && request.resource.data.prof == eu()
+        && turmaDe(request.resource.data.turma).prof == eu()
+        && request.resource.data.fichas is list && request.resource.data.fichas.size() <= 5;
+      allow delete: if entrou() && resource.data.prof == eu();
+    }
+
+    match /entregas/{eid} {
+      allow read: if entrou() && (resource == null || resource.data.aluno == eu() || resource.data.prof == eu());
+      allow create: if eAluno()
+        && request.resource.data.aluno == eu()
+        && eid == request.resource.data.trabalho + '_' + eu()
+        && request.resource.data.estado == 'em curso'
+        && request.resource.data.prof == get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.prof
+        && aceiteEm(get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.turma);
+      allow update: if entrou() && (
+          (resource.data.aluno == eu() && resource.data.estado != 'entregue'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feitas', 'atualizado', 'estado', 'entregueEm'])
+            && request.resource.data.estado in ['em curso', 'entregue'])
+          || (resource.data.prof == eu()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comentario', 'visto', 'estado'])
+            && request.resource.data.estado in ['em curso', 'entregue'])
+        );
+      allow delete: if entrou() && resource.data.aluno == eu();
+
+      match /respostas/{n} {
+        allow read: if entrou() && (get(/databases/$(database)/documents/entregas/$(eid)).data.aluno == eu()
+          || get(/databases/$(database)/documents/entregas/$(eid)).data.prof == eu());
+        allow create, update: if entrou() && get(/databases/$(database)/documents/entregas/$(eid)).data.aluno == eu()
+          && get(/databases/$(database)/documents/entregas/$(eid)).data.estado != 'entregue';
+        allow delete: if entrou() && get(/databases/$(database)/documents/entregas/$(eid)).data.aluno == eu();
+      }
     }
   }
 }

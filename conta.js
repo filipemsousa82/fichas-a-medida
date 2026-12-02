@@ -1,15 +1,28 @@
-/* Contas de professor (Firebase Auth + Firestore). Os originais (dados/*.json) nunca mudam:
-   cada conta guarda as suas adaptações em users/{uid}/fichas/{codigo}; as fichas adaptadas dadas a alunos vão para tarefas/{codigo8}.
-   Sem FIREBASE_CONFIG, tudo funciona como antes e as adaptações ficam no localStorage. */
+/* Contas, turmas, trabalhos e entregas (Firebase Auth + Firestore).
+   Modelo (ver firestore.rules):
+   users/{uid}                      perfil: papel prof|aluno, nome, ano (aluno), anos/disciplinas (prof), profOk, consentimento
+   users/{uid}/fichas/{codigo}      adaptações do professor (os originais em dados/*.json nunca mudam)
+   turmas/{tid}                     turma de um professor (ano, disciplina, nome, cor)
+   turmas/{tid}/membros/{uid}       pedido/inscrição do aluno (nome, estado pedido|aceite)
+   trabalhos/{wid}                  fichas atribuídas a uma turma (cópia das 5 fichas no momento)
+   entregas/{wid_uid}               estado do aluno nesse trabalho; respostas em entregas/{id}/respostas/{n}
+   admins/{uid}                     criado à mão na consola; aprova contas de professor fora do domínio da escola
+   Sem FIREBASE_CONFIG, a app funciona no modo antigo (sem contas). */
 "use strict";
 const Conta = (() => {
   const V = "10.12.2";
-  let auth = null, db = null, utilizador = null, pronto = null;
+  let auth = null, db = null, FV = null, utilizador = null, perfil = null, admin = false, pronto = null;
   const ouvintes = [];
   const ativo = () => !!window.FIREBASE_CONFIG;
 
   function script(src) {
     return new Promise((ok, falha) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => falha(new Error("Sem ligação ao serviço de contas.")); document.head.appendChild(s); });
+  }
+  async function carregarPerfil() {
+    perfil = null; admin = false;
+    if (!utilizador) return;
+    const [p, a] = await Promise.all([db.collection("users").doc(utilizador.uid).get(), db.collection("admins").doc(utilizador.uid).get().catch(() => null)]);
+    perfil = p.exists ? p.data() : null; admin = !!(a && a.exists);
   }
   function iniciar() {
     if (!ativo()) return Promise.resolve(false);
@@ -19,9 +32,13 @@ const Conta = (() => {
       await script(b + "firebase-app-compat.js");
       await Promise.all([script(b + "firebase-auth-compat.js"), script(b + "firebase-firestore-compat.js")]);
       firebase.initializeApp(window.FIREBASE_CONFIG);
-      auth = firebase.auth(); auth.languageCode = "pt"; db = firebase.firestore();
-      await new Promise((ok) => { const des = auth.onAuthStateChanged((u) => { utilizador = u; des(); ok(); }); });
-      auth.onAuthStateChanged((u) => { const mudou = (u && u.uid) !== (utilizador && utilizador.uid); utilizador = u; if (mudou) ouvintes.forEach((f) => f(u)); });
+      auth = firebase.auth(); auth.languageCode = "pt"; db = firebase.firestore(); FV = firebase.firestore.FieldValue;
+      await new Promise((ok) => { const des = auth.onAuthStateChanged(async (u) => { utilizador = u; try { await carregarPerfil(); } catch (e) { console.warn(e); } des(); ok(); }); });
+      auth.onAuthStateChanged(async (u) => {
+        if ((u && u.uid) === (utilizador && utilizador.uid)) return;
+        utilizador = u; try { await carregarPerfil(); } catch (e) { console.warn(e); }
+        ouvintes.forEach((f) => f(u));
+      });
       return true;
     })().catch((e) => { console.warn(e); pronto = null; return false; });
     return pronto;
@@ -39,9 +56,12 @@ const Conta = (() => {
     "auth/popup-closed-by-user": "A janela de login foi fechada antes de terminar.",
     "auth/network-request-failed": "Sem ligação à internet.",
     "auth/operation-not-allowed": "Este tipo de login ainda não está ativo.",
+    "auth/requires-recent-login": "Por segurança, sai e volta a entrar antes de apagar a conta.",
+    "permission-denied": "Não tens permissão para isto.",
   };
-  const msg = (e) => ERROS[e && e.code] || "Não foi possível entrar. Tenta outra vez.";
+  const msg = (e) => ERROS[e && e.code] || (e && e.message && !/^Firebase|internal/i.test(e.message) ? e.message : "Não foi possível. Tenta outra vez.");
 
+  // ---- Login ----
   async function comFornecedor(p) {
     await iniciar();
     try { await auth.signInWithPopup(p); }
@@ -49,63 +69,126 @@ const Conta = (() => {
   }
   const google = () => comFornecedor(new firebase.auth.GoogleAuthProvider());
   const apple = () => { const p = new firebase.auth.OAuthProvider("apple.com"); p.addScope("email"); p.addScope("name"); p.setCustomParameters({ locale: "pt_PT" }); return comFornecedor(p); };
-  async function criarConta(nome, email, pw) {
-    await iniciar(); const r = await auth.createUserWithEmailAndPassword(email, pw);
-    if (nome) { await r.user.updateProfile({ displayName: nome }); ouvintes.forEach((f) => f(auth.currentUser)); }
-  }
+  async function criarConta(email, pw) { await iniciar(); await auth.createUserWithEmailAndPassword(email, pw); }
   async function entrarEmail(email, pw) { await iniciar(); await auth.signInWithEmailAndPassword(email, pw); }
   async function recuperar(email) { await iniciar(); await auth.sendPasswordResetEmail(email); }
   async function sair() { if (auth) await auth.signOut(); }
 
+  // ---- Perfil ----
+  const dominioEscola = () => (window.DOMINIO_ESCOLA || "").toLowerCase();
+  const emailEscola = () => !!(utilizador && utilizador.email && utilizador.emailVerified && dominioEscola() && utilizador.email.toLowerCase().endsWith("@" + dominioEscola()));
+  async function criarPerfil(dados) {
+    const base = { papel: dados.papel, nome: dados.nome, criado: FV.serverTimestamp() };
+    if (dados.papel === "aluno") Object.assign(base, { ano: dados.ano, consentimento: dados.consentimento });
+    else Object.assign(base, { anos: dados.anos, disciplinas: dados.disciplinas, profOk: emailEscola() });
+    await db.collection("users").doc(utilizador.uid).set(base);
+    await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
+  }
+  async function editarPerfil(campos) { await db.collection("users").doc(utilizador.uid).update(campos); await carregarPerfil(); }
+
   // ---- Adaptações do professor ----
   const docFichas = (c) => db.collection("users").doc(utilizador.uid).collection("fichas").doc(c);
   async function lerEdicoes(codigo) {
-    if (utilizador && db) {
-      try { const s = await docFichas(codigo).get(); return s.exists ? (s.data().f || {}) : {}; } catch (e) { console.warn(e); return {}; }
-    }
+    if (utilizador && db) { try { const s = await docFichas(codigo).get(); return s.exists ? (s.data().f || {}) : {}; } catch (e) { console.warn(e); return {}; } }
     const r = {}; for (let n = 0; n < 5; n++) { const v = ler(`nee:edit:${codigo}:${n}`, null); if (v) r[n] = v; } return r;
   }
   async function guardarEdicao(codigo, n, html, info) {
     if (utilizador && db) {
-      const upd = { atualizado: firebase.firestore.FieldValue.serverTimestamp(), ...info };
-      upd["f." + n] = html == null ? firebase.firestore.FieldValue.delete() : html;
+      const upd = { atualizado: FV.serverTimestamp(), ...info };
+      upd["f." + n] = html == null ? FV.delete() : html;
       await docFichas(codigo).set({}, { merge: true }); return docFichas(codigo).update(upd);
     }
     if (html == null) apagar(`nee:edit:${codigo}:${n}`); else guardar(`nee:edit:${codigo}:${n}`, html);
   }
   async function minhasFichas() {
-    if (!(utilizador && db)) return [];
-    const s = await db.collection("users").doc(utilizador.uid).collection("fichas").orderBy("atualizado", "desc").limit(50).get();
+    const s = await db.collection("users").doc(utilizador.uid).collection("fichas").orderBy("atualizado", "desc").limit(60).get();
     return s.docs.map((d) => ({ codigo: d.id, ...d.data() })).filter((d) => d.f && Object.keys(d.f).length);
   }
 
-  // ---- Tarefas adaptadas para alunos (código de 8 números) ----
-  async function criarTarefa(base, fichas, info) {
-    for (let i = 0; i < 5; i++) {
-      const c = String(10000000 + Math.floor(Math.random() * 90000000));
-      const ref = db.collection("tarefas").doc(c);
-      const ex = await ref.get().catch(() => null);
-      if (ex && ex.exists) continue;
-      await ref.set({ dono: utilizador.uid, base, fichas, ...info, criado: firebase.firestore.FieldValue.serverTimestamp() });
-      return c;
+  // ---- Turmas ----
+  const docs = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
+  async function criarTurma(t) { const r = await db.collection("turmas").add({ ...t, prof: utilizador.uid, profNome: perfil.nome, criado: FV.serverTimestamp() }); return r.id; }
+  async function minhasTurmas() { return docs(await db.collection("turmas").where("prof", "==", utilizador.uid).get()).sort((a, b) => a.nome.localeCompare(b.nome, "pt")); }
+  async function turmasDoAno(ano) { return docs(await db.collection("turmas").where("ano", "==", ano).get()).sort((a, b) => a.nome.localeCompare(b.nome, "pt")); }
+  async function turma(tid) { const s = await db.collection("turmas").doc(tid).get(); return s.exists ? { id: s.id, ...s.data() } : null; }
+  async function apagarTurma(tid) { return db.collection("turmas").doc(tid).delete(); }
+  const membros = (tid) => db.collection("turmas").doc(tid).collection("membros");
+  async function listarMembros(tid) { return docs(await membros(tid).get()).sort((a, b) => a.nome.localeCompare(b.nome, "pt")); }
+  async function pedirEntrada(tid) { return membros(tid).doc(utilizador.uid).set({ nome: perfil.nome, estado: "pedido", criado: FV.serverTimestamp() }); }
+  async function meuEstado(tid) { const s = await membros(tid).doc(utilizador.uid).get(); return s.exists ? s.data().estado : null; }
+  async function aceitar(tid, uid) { return membros(tid).doc(uid).update({ estado: "aceite" }); }
+  async function remover(tid, uid) { return membros(tid).doc(uid).delete(); }
+  async function minhasInscricoes() {
+    // turmas do meu ano em que tenho pedido ou estou aceite
+    const ts = await turmasDoAno(perfil.ano);
+    const est = await Promise.all(ts.map((t) => meuEstado(t.id).catch(() => null)));
+    return ts.map((t, i) => ({ ...t, estado: est[i] }));
+  }
+
+  // ---- Trabalhos ----
+  async function atribuir(t) { const r = await db.collection("trabalhos").add({ ...t, prof: utilizador.uid, profNome: perfil.nome, criado: FV.serverTimestamp() }); return r.id; }
+  async function trabalhosDaTurma(tid, comoProf) {
+    let q = db.collection("trabalhos").where("turma", "==", tid);
+    if (comoProf) q = q.where("prof", "==", utilizador.uid);
+    return docs(await q.get()).sort((a, b) => ((b.criado && b.criado.seconds) || 0) - ((a.criado && a.criado.seconds) || 0));
+  }
+  async function trabalho(wid) { const s = await db.collection("trabalhos").doc(wid).get(); return s.exists ? { id: s.id, ...s.data() } : null; }
+  async function apagarTrabalho(wid) { return db.collection("trabalhos").doc(wid).delete(); }
+  async function meusTrabalhos() {
+    const ts = (await minhasInscricoes()).filter((t) => t.estado === "aceite");
+    const listas = await Promise.all(ts.map((t) => trabalhosDaTurma(t.id).then((ws) => ws.map((w) => ({ ...w, turmaNome: t.nome, cor: t.cor })))));
+    const ws = listas.flat().filter((w) => !w.para || !w.para.length || w.para.includes(utilizador.uid));
+    const es = await Promise.all(ws.map((w) => entrega(w.id, utilizador.uid).catch(() => null)));
+    return ws.map((w, i) => ({ ...w, entrega: es[i] })).sort((a, b) => ((b.criado && b.criado.seconds) || 0) - ((a.criado && a.criado.seconds) || 0));
+  }
+
+  // ---- Entregas ----
+  const idEntrega = (wid, uid) => `${wid}_${uid}`;
+  async function entrega(wid, uid) { const s = await db.collection("entregas").doc(idEntrega(wid, uid)).get(); return s.exists ? { id: s.id, ...s.data() } : null; }
+  async function entregasDoTrabalho(wid) { return docs(await db.collection("entregas").where("trabalho", "==", wid).where("prof", "==", utilizador.uid).get()); }
+  async function respostas(eid) {
+    const s = await db.collection("entregas").doc(eid).collection("respostas").get();
+    const r = {}; s.docs.forEach((d) => (r[d.id] = d.data().r)); return r;
+  }
+  async function guardarResposta(w, n, r, feitas) {
+    const id = idEntrega(w.id, utilizador.uid), ref = db.collection("entregas").doc(id);
+    const ex = await ref.get();
+    if (!ex.exists) await ref.set({ trabalho: w.id, turma: w.turma, prof: w.prof, aluno: utilizador.uid, nome: perfil.nome, estado: "em curso", feitas: feitas || [], atualizado: FV.serverTimestamp() });
+    else if (ex.data().estado !== "entregue") await ref.update({ feitas: feitas || [], atualizado: FV.serverTimestamp() });
+    await ref.collection("respostas").doc(String(n)).set({ r: JSON.stringify(r) });
+  }
+  async function entregar(w) { return db.collection("entregas").doc(idEntrega(w.id, utilizador.uid)).update({ estado: "entregue", entregueEm: FV.serverTimestamp() }); }
+  async function reabrir(eid) { return db.collection("entregas").doc(eid).update({ estado: "em curso" }); }
+  async function comentar(eid, comentario) { return db.collection("entregas").doc(eid).update({ comentario, visto: true }); }
+
+  // ---- Admin ----
+  async function profsPorAprovar() { return docs(await db.collection("users").where("papel", "==", "prof").where("profOk", "==", false).get()); }
+  async function aprovarProf(uid) { return db.collection("users").doc(uid).update({ profOk: true }); }
+
+  // ---- Apagar conta (RGPD) ----
+  async function apagarConta() {
+    const uid = utilizador.uid;
+    if (perfil && perfil.papel === "aluno") {
+      const es = await db.collection("entregas").where("aluno", "==", uid).get();
+      for (const e of es.docs) { const rs = await e.ref.collection("respostas").get(); for (const r of rs.docs) await r.ref.delete(); await e.ref.delete(); }
+      const ts = await turmasDoAno(perfil.ano);
+      for (const t of ts) await membros(t.id).doc(uid).delete().catch(() => {});
+    } else {
+      const fs = await db.collection("users").doc(uid).collection("fichas").get(); for (const f of fs.docs) await f.ref.delete();
     }
-    throw new Error("Não foi possível criar o código. Tenta outra vez.");
+    await db.collection("users").doc(uid).delete();
+    await utilizador.delete();
   }
-  async function lerTarefa(c) {
-    if (!(await iniciar())) return null;
-    const s = await db.collection("tarefas").doc(c).get(); return s.exists ? s.data() : null;
-  }
-  async function minhasTarefas() {
-    if (!(utilizador && db)) return [];
-    const s = await db.collection("tarefas").where("dono", "==", utilizador.uid).get();
-    return s.docs.map((d) => ({ codigo: d.id, ...d.data() })).sort((a, b) => ((b.criado && b.criado.seconds) || 0) - ((a.criado && a.criado.seconds) || 0));
-  }
-  async function apagarTarefa(c) { return db.collection("tarefas").doc(c).delete(); }
 
   return {
-    ativo, iniciar, google, apple, criarConta, entrarEmail, recuperar, sair, msg,
-    get utilizador() { return utilizador; }, aoMudar: (f) => ouvintes.push(f),
-    lerEdicoes, guardarEdicao, minhasFichas, criarTarefa, lerTarefa, minhasTarefas, apagarTarefa,
+    ativo, iniciar, google, apple, criarConta, entrarEmail, recuperar, sair, msg, emailEscola,
+    get utilizador() { return utilizador; }, get perfil() { return perfil; }, get admin() { return admin; },
+    aoMudar: (f) => ouvintes.push(f), criarPerfil, editarPerfil,
+    lerEdicoes, guardarEdicao, minhasFichas,
+    criarTurma, minhasTurmas, turmasDoAno, turma, apagarTurma, listarMembros, pedirEntrada, meuEstado, aceitar, remover, minhasInscricoes,
+    atribuir, trabalhosDaTurma, trabalho, apagarTrabalho, meusTrabalhos,
+    entrega, entregasDoTrabalho, respostas, guardarResposta, entregar, reabrir, comentar,
+    profsPorAprovar, aprovarProf, apagarConta,
   };
 })();
 

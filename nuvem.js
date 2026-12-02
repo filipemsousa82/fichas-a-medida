@@ -1,0 +1,498 @@
+/* Modo com contas (só quando há FIREBASE_CONFIG): login para todos, perfis Professor/Aluno, turmas, trabalhos e entregas. */
+"use strict";
+
+// ---------- Aspeto das disciplinas ----------
+const DISC_VISUAL = [
+  [/portugu|linguagem/i, "📖", 215], [/matem/i, "🔢", 260], [/ingl/i, "💬", 190], [/franc/i, "🥐", 330], [/espanh/i, "💃", 15],
+  [/ciênc|ciencias|estudo do meio|conhecimento do mundo/i, "🔬", 140], [/hist|hgp/i, "🏛️", 30], [/geogr/i, "🌍", 170],
+  [/físico|fisico/i, "⚗️", 280], [/física|fisica|motora/i, "⚽", 100], [/visual|artíst|artist/i, "🎨", 320], [/music/i, "🎵", 300],
+  [/tecnol/i, "🛠️", 45], [/tic/i, "💻", 205], [/cidadania|pessoal/i, "🤝", 60],
+];
+function discVisual(nome) { for (const [re, ic, h] of DISC_VISUAL) if (re.test(nome || "")) return { ic, h }; return { ic: "📄", h: 220 }; }
+const CORES_TURMA = [215, 140, 30, 330, 260, 175, 60, 0];
+const ANOS_TXT = (id) => (id === "pre" ? "Pré-escolar" : `${id}.º ano`);
+const ANO_CURTO = (id) => (id === "pre" ? "Pré" : `${id}.º`);
+const quando = (t) => (t && t.seconds ? new Date(t.seconds * 1000).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }) : "");
+const primeiro = (n) => (n || "").trim().split(/\s+/)[0];
+
+// ---------- Navegação ----------
+function navNuvem() {
+  const nav = $(".modos"), p = Conta.perfil;
+  if (!nav) return;
+  let links = [];
+  if (p && p.papel === "prof") links = [["turmas", "As minhas turmas"], ["professor", "Fichas"]];
+  else if (p && p.papel === "aluno") links = [["trabalhos", "Os meus trabalhos"]];
+  if (Conta.admin) links.push(["admin", "Aprovar"]);
+  nav.innerHTML = links.map(([h, t]) => `<a href="#${h}" id="tab-${h}">${t}</a>`).join("");
+  nav.hidden = !links.length;
+  const b = $("#b-conta"); b.hidden = false;
+  b.textContent = Conta.utilizador ? (primeiro(p && p.nome) || "A minha conta") : "Entrar";
+}
+function marcarNav(h) { $$(".modos a").forEach((a) => (a.getAttribute("href") === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"))); }
+
+async function rotaNuvem(h) {
+  await Conta.iniciar();
+  navNuvem();
+  const u = Conta.utilizador, p = Conta.perfil;
+  if (h === "privacidade") return vPrivacidade();
+  if (!u) return vEntrada();
+  if (!p) return vBoasVindas();
+  marcarNav(h.split("-")[0]);
+  if (h === "conta") return vConta();
+  if (h === "admin" && Conta.admin) return vAdmin();
+  if (p.papel === "prof") {
+    if (!p.profOk && h !== "conta") return vProfPendente();
+    if (h === "professor") return vistaProfessor();
+    if (h.startsWith("turma-")) return vTurma(h.slice(6));
+    if (h.startsWith("trabalho-")) return vTrabalhoProf(h.slice(9));
+    if (h.startsWith("entrega-")) { const [w, a] = h.slice(8).split("."); return vEntregaProf(w, a); }
+    return vTurmas();
+  }
+  if (h.startsWith("fazer-")) return vFazer(h.slice(6));
+  if (h === "turmas") return vEscolherTurma();
+  return vTrabalhos();
+}
+
+// ---------- Entrada (sem sessão) ----------
+function vEntrada() {
+  $("#vista").innerHTML = `<section class="entrada">
+    <div class="entrada-cab"><h1>Fichas adaptadas, turmas e trabalhos, num só sítio</h1>
+      <p>Fichas ACS e ACNS do pré-escolar ao 9.º ano. O professor atribui, o aluno resolve no ecrã e o professor vê quem já fez.</p></div>
+    <div class="portas grandes">
+      <button class="porta" data-papel="prof"><span class="porta-ic" aria-hidden="true">🧑‍🏫</span><h2>Sou professor</h2><p>Crio turmas, adapto fichas e atribuo trabalhos.</p><span class="seta">Entrar →</span></button>
+      <button class="porta" data-papel="aluno"><span class="porta-ic" aria-hidden="true">🎒</span><h2>Sou aluno</h2><p>Faço os trabalhos que o professor me deu.</p><span class="seta">Entrar →</span></button>
+    </div>
+    <p class="nota">Guardamos o mínimo: o nome, o ano e as respostas aos trabalhos, e só o professor da turma os vê. <a href="#privacidade">Política de privacidade</a></p>
+  </section>`;
+  $$(".porta[data-papel]").forEach((b) => (b.onclick = () => { try { sessionStorage.setItem("nee:papel", b.dataset.papel); } catch (e) {} abrirLogin(); }));
+}
+
+// ---------- Primeiro login: perfil ----------
+function vBoasVindas() {
+  let papel = null; try { papel = sessionStorage.getItem("nee:papel"); } catch (e) {}
+  const v = $("#vista");
+  const passo1 = () => {
+    v.innerHTML = `<section class="entrada"><div class="entrada-cab"><h1>Bem-vindo! Quem és?</h1><p>Escolhe uma vez. Depois não muda.</p></div>
+      <div class="portas grandes">
+        <button class="porta" data-papel="prof"><span class="porta-ic" aria-hidden="true">🧑‍🏫</span><h2>Professor</h2></button>
+        <button class="porta" data-papel="aluno"><span class="porta-ic" aria-hidden="true">🎒</span><h2>Aluno</h2></button>
+      </div></section>`;
+    $$(".porta[data-papel]").forEach((b) => (b.onclick = () => { papel = b.dataset.papel; passo2(); }));
+  };
+  const passo2 = () => (papel === "aluno" ? fAluno() : fProf());
+
+  const fAluno = () => {
+    let ano = null;
+    v.innerHTML = `<form class="cartao formulario" id="f-perfil" novalidate>
+      <span class="porta-ic" aria-hidden="true">🎒</span><h1>Olá! Vamos começar.</h1>
+      <label for="p-nome">Como te chamas? <small>(primeiro e último nome; só o teu professor o vê)</small></label>
+      <input id="p-nome" maxlength="40" autocomplete="name" value="${esc(Conta.utilizador.displayName || "")}" placeholder="Ex.: Rui Costa">
+      <span class="rotulo">Em que ano andas?</span>
+      <div class="chips grandes" id="p-ano">${INDICE.map((a) => `<button type="button" class="chip" data-ano="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+      <label class="consent"><input type="checkbox" id="p-consent"> <span>O meu encarregado de educação sabe e autoriza que eu use esta app. <a href="#privacidade" target="_blank">O que é guardado?</a></span></label>
+      <p class="erro" id="p-erro" hidden></p>
+      <div class="barra"><button type="button" class="btn" id="p-voltar">← Voltar</button><button class="btn principal grande" type="submit">Começar</button></div>
+    </form>`;
+    $("#p-ano").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ano = b.dataset.ano; $$("#p-ano .chip").forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+    $("#p-voltar").onclick = passo1;
+    $("#f-perfil").onsubmit = async (e) => {
+      e.preventDefault();
+      const nome = $("#p-nome").value.trim().replace(/\s+/g, " "), erro = (t) => { const p = $("#p-erro"); p.hidden = false; p.textContent = t; };
+      if (nome.split(" ").length < 2) return erro("Escreve o teu primeiro e o teu último nome.");
+      if (!ano) return erro("Escolhe o teu ano.");
+      if (!$("#p-consent").checked) return erro("Pede ao teu encarregado de educação para autorizar e marca o quadrado.");
+      try { await Conta.criarPerfil({ papel: "aluno", nome, ano, consentimento: true }); location.hash = "turmas"; rota(); } catch (x) { erro(Conta.msg(x)); }
+    };
+  };
+
+  const fProf = () => {
+    const anos = new Set(), discs = new Set();
+    const todas = [...new Set(INDICE.flatMap((a) => a.disciplinas.map((d) => d.disciplina)))].sort((a, b) => a.localeCompare(b, "pt"));
+    v.innerHTML = `<form class="cartao formulario largo" id="f-perfil" novalidate>
+      <span class="porta-ic" aria-hidden="true">🧑‍🏫</span><h1>O teu perfil de professor</h1>
+      <label for="p-nome">Nome</label><input id="p-nome" maxlength="40" autocomplete="name" value="${esc(Conta.utilizador.displayName || "")}">
+      <span class="rotulo">Que anos lecionas?</span>
+      <div class="chips grandes" id="p-anos">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+      <span class="rotulo">Que disciplinas?</span>
+      <div class="chips" id="p-discs">${todas.map((d) => `<button type="button" class="chip disc" data-v="${esc(d)}" aria-pressed="false">${discVisual(d).ic} ${esc(d)}</button>`).join("")}</div>
+      ${Conta.emailEscola() ? "" : `<p class="nota">Entraste com um email fora da escola. A tua conta de professor fica à espera de aprovação. Se entrares com a conta Google da escola (@${esc(window.DOMINIO_ESCOLA || "")}), fica aprovada logo.</p>`}
+      <p class="erro" id="p-erro" hidden></p>
+      <div class="barra"><button type="button" class="btn" id="p-voltar">← Voltar</button><button class="btn principal grande" type="submit">Guardar</button></div>
+    </form>`;
+    const multi = (id, set) => ($(id).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; const v = b.dataset.v; set.has(v) ? set.delete(v) : set.add(v); b.setAttribute("aria-pressed", set.has(v)); });
+    multi("#p-anos", anos); multi("#p-discs", discs);
+    $("#p-voltar").onclick = passo1;
+    $("#f-perfil").onsubmit = async (e) => {
+      e.preventDefault();
+      const nome = $("#p-nome").value.trim(), erro = (t) => { const p = $("#p-erro"); p.hidden = false; p.textContent = t; };
+      if (!nome) return erro("Escreve o teu nome.");
+      if (!anos.size) return erro("Escolhe pelo menos um ano.");
+      if (!discs.size) return erro("Escolhe pelo menos uma disciplina.");
+      try { await Conta.criarPerfil({ papel: "prof", nome, anos: [...anos], disciplinas: [...discs] }); location.hash = "turmas"; rota(); } catch (x) { erro(Conta.msg(x)); }
+    };
+  };
+  papel ? passo2() : passo1();
+}
+
+function vProfPendente() {
+  $("#vista").innerHTML = `<section class="cartao formulario"><span class="porta-ic" aria-hidden="true">⏳</span><h1>Conta à espera de aprovação</h1>
+    <p>A tua conta de professor foi criada, mas como entraste com um email fora da escola, o administrador tem de a aprovar. Volta mais tarde.</p>
+    <p class="sub">Para ficar aprovada logo, sai e entra com a conta Google da escola (@${esc(window.DOMINIO_ESCOLA || "")}).</p>
+    <div class="barra"><a class="btn" href="#conta">A minha conta</a></div></section>`;
+}
+
+// ---------- Professor: turmas ----------
+async function vTurmas() {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A carregar as tuas turmas…</p>`;
+  const ts = await Conta.minhasTurmas();
+  const contagens = await Promise.all(ts.map((t) => Conta.listarMembros(t.id).catch(() => [])));
+  v.innerHTML = `<section class="painel">
+    <div class="painel-cab"><h1>As minhas turmas</h1><button class="btn principal grande" id="b-nova">＋ Nova turma</button></div>
+    ${ts.length ? `<div class="grelha">${ts.map((t, i) => {
+      const m = contagens[i], ac = m.filter((x) => x.estado === "aceite").length, pe = m.filter((x) => x.estado === "pedido").length, dv = discVisual(t.disciplina);
+      return `<a class="cartao-turma" href="#turma-${t.id}" style="--h:${t.cor}">
+        <span class="ct-ic" aria-hidden="true">${dv.ic}</span>
+        <span class="ct-nome">${esc(t.nome)}</span>
+        <span class="ct-sub">${esc(ANOS_TXT(t.ano))} · ${esc(t.disciplina)}</span>
+        <span class="ct-rodape"><span>👥 ${ac} aluno${ac === 1 ? "" : "s"}</span>${pe ? `<span class="pill aviso-pill">${pe} pedido${pe === 1 ? "" : "s"}</span>` : ""}</span>
+      </a>`; }).join("")}</div>`
+      : `<div class="vazio"><span class="porta-ic" aria-hidden="true">🏫</span><h2>Ainda não tens turmas</h2><p>Cria a primeira. Os alunos do mesmo ano veem-na e pedem para entrar.</p></div>`}
+  </section>`;
+  $("#b-nova").onclick = dlgNovaTurma;
+}
+
+function dialogo(html) {
+  let d = $("#dlg-geral"); if (!d) { d = document.createElement("dialog"); d.id = "dlg-geral"; d.className = "dlg"; document.body.appendChild(d); }
+  d.innerHTML = html; d.showModal(); const f = $(".fechar", d); if (f) f.onclick = () => d.close(); return d;
+}
+
+function dlgNovaTurma() {
+  const p = Conta.perfil; let ano = p.anos.length === 1 ? p.anos[0] : null, disc = null, cor = CORES_TURMA[0], letra = "";
+  const d = dialogo(`<form class="dlg-in" id="f-turma" novalidate>
+    <div class="dlg-cab"><h2>Nova turma</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
+    <span class="rotulo">Ano</span><div class="chips" id="t-ano">${INDICE.filter((a) => p.anos.includes(a.id)).map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+    <span class="rotulo">Disciplina</span><div class="chips" id="t-disc"></div>
+    <label for="t-letra">Turma <small>(ex.: A, B, 8.º B)</small></label><input id="t-letra" maxlength="12" placeholder="A">
+    <span class="rotulo">Cor</span><div class="cores" id="t-cor">${CORES_TURMA.map((h, i) => `<button type="button" class="cor" style="--h:${h}" data-v="${h}" aria-pressed="${i === 0}" aria-label="Cor ${i + 1}"></button>`).join("")}</div>
+    <p class="sub" id="t-prev"></p><p class="erro" id="t-erro" hidden></p>
+    <button class="btn principal" type="submit">Criar turma</button></form>`);
+  const nome = () => `${ano ? ANO_CURTO(ano) : ""}${letra ? " " + letra : ""} · ${disc || ""}`.trim();
+  const discs = () => {
+    const doAno = ano ? INDICE.find((a) => a.id === ano).disciplinas.map((x) => x.disciplina) : [];
+    const lista = doAno.filter((x) => p.disciplinas.includes(x)); const outras = doAno.filter((x) => !p.disciplinas.includes(x));
+    $("#t-disc", d).innerHTML = !ano ? `<span class="sub">Escolhe primeiro o ano.</span>` : [...lista, ...outras].map((x) => `<button type="button" class="chip${lista.includes(x) ? "" : " fraco"}" data-v="${esc(x)}" aria-pressed="${x === disc}">${discVisual(x).ic} ${esc(x)}</button>`).join("");
+    $("#t-prev", d).textContent = disc ? "Vai aparecer como: " + nome() : "";
+  };
+  discs();
+  $("#t-ano", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ano = b.dataset.v; disc = null; $$("#t-ano .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); discs(); };
+  $("#t-disc", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; disc = b.dataset.v; discs(); };
+  $("#t-letra", d).oninput = (e) => { letra = e.target.value.trim(); discs(); };
+  $("#t-cor", d).onclick = (e) => { const b = e.target.closest(".cor"); if (!b) return; cor = +b.dataset.v; $$("#t-cor .cor", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); };
+  $("#f-turma", d).onsubmit = async (e) => {
+    e.preventDefault(); const er = $("#t-erro", d);
+    if (!ano || !disc) { er.hidden = false; er.textContent = "Escolhe o ano e a disciplina."; return; }
+    try { const id = await Conta.criarTurma({ ano, disciplina: disc, nome: nome(), cor }); d.close(); avisar("Turma criada."); location.hash = "turma-" + id; }
+    catch (x) { er.hidden = false; er.textContent = Conta.msg(x); }
+  };
+}
+
+async function vTurma(tid) {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A abrir a turma…</p>`;
+  const t = await Conta.turma(tid);
+  if (!t || t.prof !== Conta.utilizador.uid) { v.innerHTML = `<p class="erro">Esta turma não existe ou não é tua.</p>`; return; }
+  const [ms, ws] = await Promise.all([Conta.listarMembros(tid), Conta.trabalhosDaTurma(tid, true)]);
+  const pedidos = ms.filter((m) => m.estado === "pedido"), alunos = ms.filter((m) => m.estado === "aceite");
+  const entregas = await Promise.all(ws.map((w) => Conta.entregasDoTrabalho(w.id).catch(() => [])));
+  const dv = discVisual(t.disciplina);
+  v.innerHTML = `<section class="painel">
+    <a class="voltar" href="#turmas">← As minhas turmas</a>
+    <div class="faixa" style="--h:${t.cor}"><span class="ct-ic" aria-hidden="true">${dv.ic}</span><div><h1>${esc(t.nome)}</h1><p>${esc(ANOS_TXT(t.ano))} · ${esc(t.disciplina)}</p></div>
+      <button class="btn principal grande" id="b-atribuir">📌 Dar um trabalho</button></div>
+    ${pedidos.length ? `<div class="cartao destaque"><h2>Pedidos para entrar (${pedidos.length})</h2><ul class="pessoas">${pedidos.map((m) =>
+      `<li><span class="avatar" aria-hidden="true">${esc(m.nome[0] || "?")}</span><b>${esc(m.nome)}</b><span class="acoes"><button class="btn principal" data-aceitar="${m.id}">✓ Aceitar</button><button class="btn" data-recusar="${m.id}">Recusar</button></span></li>`).join("")}</ul></div>` : ""}
+    <div class="cartao"><h2>Trabalhos (${ws.length})</h2>
+      ${ws.length ? `<div class="grelha">${ws.map((w, i) => {
+        const para = w.para && w.para.length ? w.para.length : alunos.length, ent = entregas[i].filter((e) => e.estado === "entregue").length;
+        const pct = para ? Math.round((ent / para) * 100) : 0;
+        return `<a class="cartao-trab" href="#trabalho-${w.id}"><span class="ct-nome">${esc(w.titulo)}</span><span class="ct-sub">${esc(w.perfil)}${w.prazo ? " · até " + esc(new Date(w.prazo).toLocaleDateString("pt-PT", { day: "numeric", month: "short" })) : ""}</span>
+          <span class="barra-prog" role="img" aria-label="${ent} de ${para} entregaram"><span style="width:${pct}%"></span></span><span class="ct-rodape">✅ ${ent} de ${para} entregaram</span></a>`; }).join("")}</div>`
+        : `<p class="sub">Ainda não deste trabalhos. Carrega em «Dar um trabalho», escolhe o tema e o perfil e atribui.</p>`}
+    </div>
+    <div class="cartao"><h2>Alunos (${alunos.length})</h2>
+      ${alunos.length ? `<ul class="pessoas">${alunos.map((m) => `<li><span class="avatar" aria-hidden="true">${esc(m.nome[0] || "?")}</span><b>${esc(m.nome)}</b><span class="acoes"><button class="btn" data-recusar="${m.id}">Tirar da turma</button></span></li>`).join("")}</ul>`
+        : `<p class="sub">Ainda não há alunos. Os alunos do ${esc(ANOS_TXT(t.ano))} veem esta turma quando entram e pedem para entrar; aparecem aqui para aceitares.</p>`}
+    </div>
+    <div class="barra"><button class="btn perigo" id="b-apagar-t">Apagar turma</button></div>
+  </section>`;
+  v.onclick = async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.aceitar) { await Conta.aceitar(tid, b.dataset.aceitar); avisar("Aluno aceite."); vTurma(tid); }
+    if (b.dataset.recusar) { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar"; b.classList.add("perigo"); return; } await Conta.remover(tid, b.dataset.recusar); vTurma(tid); }
+  };
+  $("#b-atribuir").onclick = () => {
+    const ai = INDICE.findIndex((a) => a.id === t.ano), di = ai >= 0 ? INDICE[ai].disciplinas.findIndex((d) => d.disciplina === t.disciplina) : -1;
+    if (ai >= 0) Object.assign(ESTADO, { ai, di: Math.max(0, di), ti: 0 });
+    try { sessionStorage.setItem("nee:turma-alvo", tid); } catch (x) {}
+    location.hash = "professor"; avisar("Escolhe o tema e o perfil e carrega em «Dar à turma».");
+  };
+  $("#b-apagar-t").onclick = async (e) => {
+    const b = e.target; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar: apagar turma"; return; }
+    await Conta.apagarTurma(tid); avisar("Turma apagada."); location.hash = "turmas";
+  };
+}
+
+/** Diálogo «Dar à turma» (chamado no ecrã das fichas). info = {titulo, sub, base, perfil, fichas:[html], fs:[n], titulos:[], pre, tipo} */
+async function dlgAtribuir(info) {
+  const ts = await Conta.minhasTurmas();
+  let alvo = null; try { alvo = sessionStorage.getItem("nee:turma-alvo"); } catch (e) {}
+  if (!ts.length) { dialogo(`<div class="dlg-in"><div class="dlg-cab"><h2>Ainda não tens turmas</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div><p class="dlg-sub">Cria primeiro uma turma em «As minhas turmas».</p><a class="btn principal" href="#turmas">Ir para as turmas</a></div>`); return; }
+  let tid = ts.some((t) => t.id === alvo) ? alvo : ts[0].id, para = new Set(), todos = true;
+  const d = dialogo(`<form class="dlg-in" id="f-atr" novalidate>
+    <div class="dlg-cab"><h2>Dar à turma</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
+    <p class="dlg-sub"><b>${esc(info.titulo)}</b><br>${esc(info.sub)}</p>
+    <span class="rotulo">Que turma?</span><div class="lista-turmas" id="a-turma">${ts.map((t) => `<button type="button" class="turma-opc" style="--h:${t.cor}" data-v="${t.id}" aria-pressed="${t.id === tid}">${discVisual(t.disciplina).ic} ${esc(t.nome)}</button>`).join("")}</div>
+    <span class="rotulo">Para quem?</span><div class="chips" id="a-quem"><button type="button" class="chip" data-todos="1" aria-pressed="true">Toda a turma</button></div>
+    <label for="a-prazo">Prazo <small>(opcional)</small></label><input type="date" id="a-prazo">
+    <p class="erro" id="a-erro" hidden></p>
+    <button class="btn principal" type="submit">📌 Dar o trabalho</button></form>`);
+  const quem = async () => {
+    const ms = (await Conta.listarMembros(tid)).filter((m) => m.estado === "aceite");
+    para = new Set(); todos = true;
+    $("#a-quem", d).innerHTML = `<button type="button" class="chip" data-todos="1" aria-pressed="true">Toda a turma (${ms.length})</button>` + ms.map((m) => `<button type="button" class="chip" data-v="${m.id}" aria-pressed="false">${esc(m.nome)}</button>`).join("");
+  };
+  quem();
+  $("#a-turma", d).onclick = (e) => { const b = e.target.closest(".turma-opc"); if (!b) return; tid = b.dataset.v; $$("#a-turma .turma-opc", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); quem(); };
+  $("#a-quem", d).onclick = (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    if (b.dataset.todos) { todos = true; para.clear(); } else { todos = false; para.has(b.dataset.v) ? para.delete(b.dataset.v) : para.add(b.dataset.v); if (!para.size) todos = true; }
+    $$("#a-quem .chip", d).forEach((c) => c.setAttribute("aria-pressed", c.dataset.todos ? todos : para.has(c.dataset.v)));
+  };
+  $("#f-atr", d).onsubmit = async (e) => {
+    e.preventDefault(); const er = $("#a-erro", d);
+    try {
+      await Conta.atribuir({ turma: tid, ...info, para: todos ? [] : [...para], prazo: $("#a-prazo", d).value || null });
+      d.close(); try { sessionStorage.removeItem("nee:turma-alvo"); } catch (x) {}
+      avisar("Trabalho dado. Os alunos já o veem."); location.hash = "turma-" + tid;
+    } catch (x) { er.hidden = false; er.textContent = Conta.msg(x); }
+  };
+}
+
+// ---------- Professor: um trabalho e as entregas ----------
+const ESTADOS = { nada: ["Por começar", "neutro"], curso: ["Em curso", "aviso-pill"], entregue: ["Entregue", "bom-pill"], visto: ["Visto ✓", "bom-pill"] };
+function estadoDe(e) { if (!e) return "nada"; if (e.estado === "entregue") return e.visto ? "visto" : "entregue"; return "curso"; }
+
+async function vTrabalhoProf(wid) {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A abrir…</p>`;
+  const w = await Conta.trabalho(wid);
+  if (!w) { v.innerHTML = `<p class="erro">Este trabalho já não existe.</p>`; return; }
+  const [ms, es] = await Promise.all([Conta.listarMembros(w.turma), Conta.entregasDoTrabalho(wid)]);
+  const alunos = ms.filter((m) => m.estado === "aceite" && (!w.para || !w.para.length || w.para.includes(m.id)));
+  const porAluno = Object.fromEntries(es.map((e) => [e.aluno, e]));
+  v.innerHTML = `<section class="painel">
+    <a class="voltar" href="#turma-${w.turma}">← Voltar à turma</a>
+    <div class="painel-cab"><div><h1>${esc(w.titulo)}</h1><p class="sub">${esc(w.sub)}${w.prazo ? " · prazo " + esc(new Date(w.prazo).toLocaleDateString("pt-PT")) : ""}</p></div></div>
+    <div class="grelha alunos">${alunos.map((m) => {
+      const e = porAluno[m.id], st = estadoDe(e), [txt, cls] = ESTADOS[st], n = e && e.feitas ? e.feitas.length : 0;
+      return `<a class="cartao-aluno" href="#entrega-${wid}.${m.id}"><span class="avatar grande" aria-hidden="true">${esc(m.nome[0] || "?")}</span><b>${esc(m.nome)}</b>
+        <span class="pill ${cls}">${txt}</span><span class="sub">${n} de 5 fichas${e && e.entregueEm ? " · " + quando(e.entregueEm) : ""}</span></a>`; }).join("") || `<p class="sub">Ainda não há alunos aceites nesta turma.</p>`}</div>
+    <div class="barra"><button class="btn perigo" id="b-apagar-w">Apagar trabalho</button></div>
+  </section>`;
+  $("#b-apagar-w").onclick = async (e) => {
+    const b = e.target; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar: apagar trabalho"; return; }
+    await Conta.apagarTrabalho(wid); avisar("Trabalho apagado."); location.hash = "turma-" + w.turma;
+  };
+}
+
+function fichasDoTrabalho(w) {
+  return w.fichas.map((h, i) => ({ titulo: (w.titulos && w.titulos[i]) || `Ficha ${i + 1}`, html: limparHtml(h), fs: (w.fs && w.fs[i]) || 12 }));
+}
+
+async function vEntregaProf(wid, aluno) {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A abrir…</p>`;
+  const [w, e] = await Promise.all([Conta.trabalho(wid), Conta.entrega(wid, aluno)]);
+  if (!w) { v.innerHTML = `<p class="erro">Este trabalho já não existe.</p>`; return; }
+  const ms = await Conta.listarMembros(w.turma); const m = ms.find((x) => x.id === aluno) || { nome: e ? e.nome : "Aluno" };
+  const resp = e ? await Conta.respostas(e.id) : {};
+  const fichas = fichasDoTrabalho(w); let atual = 0;
+  const st = estadoDe(e), [txt, cls] = ESTADOS[st];
+  v.innerHTML = `<section class="painel">
+    <a class="voltar" href="#trabalho-${wid}">← ${esc(w.titulo)}</a>
+    <div class="painel-cab"><div class="pessoa-cab"><span class="avatar grande" aria-hidden="true">${esc(m.nome[0] || "?")}</span><div><h1>${esc(m.nome)}</h1><span class="pill ${cls}">${txt}</span></div></div></div>
+    ${e ? `<div class="cartao"><label for="c-coment"><b>Comentário para o aluno</b></label><textarea id="c-coment" rows="2" placeholder="Ex.: Muito bem! Revê a pergunta 3.">${esc(e.comentario || "")}</textarea>
+      <div class="barra"><button class="btn principal" id="b-visto">✓ Guardar e marcar como visto</button>${e.estado === "entregue" ? `<button class="btn" id="b-reabrir">↺ Devolver para corrigir</button>` : ""}</div></div>`
+      : `<p class="sub">Este aluno ainda não começou.</p>`}
+    <div class="separadores" role="tablist" id="seps"></div>
+    <div class="folha-moldura" id="moldura"></div>
+  </section>`;
+  const mostrar = () => {
+    $("#seps").innerHTML = fichas.map((f, i) => `<button class="separador" role="tab" data-f="${i}" aria-selected="${i === atual}"><span class="num">${i + 1}</span>${esc(f.titulo)}${resp[i] ? ' <span class="feito">●</span>' : ""}</button>`).join("");
+    $("#moldura").innerHTML = folhaHtml(fichas[atual]);
+    const fo = $("#moldura .folha"); tornarInterativa(fo, resp[atual] ? JSON.parse(resp[atual]) : null, () => {}, w.pre);
+    soLeitura(fo);
+  };
+  $("#seps").onclick = (x) => { const b = x.target.closest(".separador"); if (b) { atual = +b.dataset.f; mostrar(); } };
+  if (e) {
+    $("#b-visto").onclick = async () => { await Conta.comentar(e.id, $("#c-coment").value.trim()); avisar("Guardado. O aluno vê o teu comentário."); };
+    if ($("#b-reabrir")) $("#b-reabrir").onclick = async () => { await Conta.reabrir(e.id); avisar("Devolvido. O aluno pode corrigir e voltar a entregar."); vEntregaProf(wid, aluno); };
+  }
+  mostrar();
+}
+function soLeitura(fo) {
+  fo.classList.add("so-ler");
+  $$("textarea, input, button", fo).forEach((x) => { if (!x.classList.contains("ouvir")) x.disabled = true; });
+  $$("[contenteditable]", fo).forEach((x) => x.setAttribute("contenteditable", "false"));
+  $$(".desenho-ferr", fo).forEach((x) => x.remove());
+}
+
+// ---------- Aluno ----------
+async function vEscolherTurma() {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A procurar turmas…</p>`;
+  const ts = await Conta.minhasInscricoes();
+  v.innerHTML = `<section class="painel">
+    <a class="voltar" href="#trabalhos">← Os meus trabalhos</a>
+    <div class="painel-cab"><div><h1>As turmas do ${esc(ANOS_TXT(Conta.perfil.ano))}</h1><p class="sub">Carrega na turma do teu professor. Ele tem de te aceitar.</p></div></div>
+    ${ts.length ? `<div class="grelha">${ts.map((t) => {
+      const dv = discVisual(t.disciplina);
+      const est = t.estado === "aceite" ? `<span class="pill bom-pill">Estás nesta turma ✓</span>` : t.estado === "pedido" ? `<span class="pill aviso-pill">À espera do professor</span>` : `<span class="pill neutro">Pedir para entrar</span>`;
+      return `<button class="cartao-turma" style="--h:${t.cor}" data-t="${t.id}" ${t.estado ? "disabled" : ""}><span class="ct-ic" aria-hidden="true">${dv.ic}</span><span class="ct-nome">${esc(t.nome)}</span><span class="ct-sub">Professor(a) ${esc(t.profNome || "")}</span><span class="ct-rodape">${est}</span></button>`; }).join("")}</div>`
+      : `<div class="vazio"><span class="porta-ic" aria-hidden="true">🔎</span><h2>Ainda não há turmas do teu ano</h2><p>Pede ao teu professor para criar a turma nesta app. Depois volta aqui.</p></div>`}
+  </section>`;
+  $$("[data-t]").forEach((b) => (b.onclick = async () => { b.disabled = true; await Conta.pedirEntrada(b.dataset.t); avisar("Pedido enviado. Espera que o professor te aceite."); vEscolherTurma(); }));
+}
+
+async function vTrabalhos() {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A carregar os teus trabalhos…</p>`;
+  const [ws, insc] = await Promise.all([Conta.meusTrabalhos(), Conta.minhasInscricoes()]);
+  const aceites = insc.filter((t) => t.estado === "aceite"), pedidos = insc.filter((t) => t.estado === "pedido");
+  if (!aceites.length && !pedidos.length) return vEscolherTurma();
+  const porFazer = ws.filter((w) => !w.entrega || w.entrega.estado !== "entregue"), feitos = ws.filter((w) => w.entrega && w.entrega.estado === "entregue");
+  const cartao = (w) => {
+    const dv = discVisual(w.disciplina || w.sub), st = estadoDe(w.entrega), [txt, cls] = ESTADOS[st], n = w.entrega && w.entrega.feitas ? w.entrega.feitas.length : 0;
+    return `<a class="cartao-trab aluno-trab" href="#fazer-${w.id}" style="--h:${w.cor != null ? w.cor : dv.h}">
+      <span class="ct-ic grande" aria-hidden="true">${dv.ic}</span><span class="ct-nome">${esc(w.titulo)}</span><span class="ct-sub">${esc(w.turmaNome || "")}</span>
+      <span class="barra-prog"><span style="width:${(n / 5) * 100}%"></span></span>
+      <span class="ct-rodape"><span class="pill ${cls}">${txt}</span>${w.prazo ? `<span>📅 ${esc(new Date(w.prazo).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }))}</span>` : ""}${w.entrega && w.entrega.comentario ? `<span title="O professor deixou um comentário">💬</span>` : ""}</span></a>`;
+  };
+  v.innerHTML = `<section class="painel">
+    <div class="painel-cab"><h1>Olá, ${esc(primeiro(Conta.perfil.nome))}! 👋</h1><a class="btn" href="#turmas">As minhas turmas</a></div>
+    ${pedidos.length ? `<p class="nota">À espera do professor: ${pedidos.map((t) => esc(t.nome)).join(", ")}.</p>` : ""}
+    <h2 class="titulo-sec">Para fazer (${porFazer.length})</h2>
+    ${porFazer.length ? `<div class="grelha">${porFazer.map(cartao).join("")}</div>` : `<div class="vazio pequeno"><span class="porta-ic" aria-hidden="true">🎉</span><p>Não tens trabalhos por fazer.</p></div>`}
+    ${feitos.length ? `<h2 class="titulo-sec">Entregues (${feitos.length})</h2><div class="grelha">${feitos.map(cartao).join("")}</div>` : ""}
+  </section>`;
+}
+
+async function vFazer(wid) {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A abrir o trabalho…</p>`;
+  const w = await Conta.trabalho(wid).catch(() => null);
+  if (!w) { v.innerHTML = `<p class="erro">Este trabalho já não existe.</p><a class="btn" href="#trabalhos">Voltar</a>`; return; }
+  let e = await Conta.entrega(wid, Conta.utilizador.uid).catch(() => null);
+  const resp = e ? await Conta.respostas(e.id) : {};
+  const fichas = fichasDoTrabalho(w); let atual = 0;
+  const entregue = () => e && e.estado === "entregue";
+  const feitas = () => Object.keys(resp).filter((k) => { try { return JSON.parse(resp[k]).some((x) => x && (typeof x !== "object" || x.t || x.img)); } catch (x) { return false; } }).map(Number);
+  v.innerHTML = `<section class="aluno-tarefa">
+    <a class="voltar" href="#trabalhos">← Os meus trabalhos</a>
+    <div class="aluno-barra"><div><h1>${esc(w.titulo)}</h1><p class="sub">${esc(w.profNome || "")}${w.prazo ? " · até " + esc(new Date(w.prazo).toLocaleDateString("pt-PT")) : ""}</p></div>
+      <div class="barra">
+        <button class="btn" id="b-menos" aria-label="Letra mais pequena">A−</button><button class="btn" id="b-mais" aria-label="Letra maior">A+</button>
+        <button class="btn" id="b-verificar">✔️ Ver V/F</button>
+        <button class="btn principal" id="b-entregar">📤 Entregar ao professor</button>
+      </div></div>
+    <div id="coment"></div>
+    <div class="separadores" role="tablist" id="seps"></div>
+    <div id="res" class="resultado" hidden></div>
+    <div class="folha-moldura" id="moldura"></div>
+    <p class="guardado" id="guardado"></p>
+  </section>`;
+  let escala = ler("nee:escala", 1); document.documentElement.style.setProperty("--escala", escala);
+  const mudar = (x) => { escala = Math.min(1.6, Math.max(0.85, +(escala + x).toFixed(2))); guardar("nee:escala", escala); document.documentElement.style.setProperty("--escala", escala); };
+  $("#b-mais").onclick = () => mudar(0.1); $("#b-menos").onclick = () => mudar(-0.1);
+  const topo = () => {
+    $("#coment").innerHTML = (e && e.comentario ? `<div class="comentario"><b>💬 O professor diz:</b> ${esc(e.comentario)}</div>` : "") +
+      (entregue() ? `<div class="resultado">✅ Já entregaste este trabalho. ${e.visto ? "O professor já o viu." : "O professor ainda não o viu."}</div>` : "");
+    $("#b-entregar").hidden = entregue(); $("#b-verificar").hidden = false;
+  };
+  let recolher = null, t;
+  const gravar = async (n) => {
+    if (!recolher || entregue()) return;
+    resp[n] = JSON.stringify(recolher());
+    try { await Conta.guardarResposta(w, n, recolher(), feitas()); if (!e) e = await Conta.entrega(wid, Conta.utilizador.uid); $("#guardado").textContent = "✓ Guardado"; }
+    catch (x) { $("#guardado").textContent = "⚠️ Não foi possível guardar. Verifica a internet."; }
+  };
+  const mostrar = () => {
+    $("#seps").innerHTML = fichas.map((f, i) => `<button class="separador" role="tab" data-f="${i}" aria-selected="${i === atual}"><span class="num">${i + 1}</span>${esc(f.titulo)}${feitas().includes(i) ? ' <span class="feito">●</span>' : ""}</button>`).join("");
+    $("#res").hidden = true; $("#moldura").innerHTML = folhaHtml(fichas[atual]);
+    const fo = $("#moldura .folha"), n = atual;
+    recolher = tornarInterativa(fo, resp[n] ? JSON.parse(resp[n]) : null, () => { clearTimeout(t); $("#guardado").textContent = "A guardar…"; t = setTimeout(() => gravar(n), 900); }, w.pre);
+    if (entregue()) soLeitura(fo);
+    topo();
+  };
+  $("#seps").onclick = async (x) => { const b = x.target.closest(".separador"); if (!b) return; clearTimeout(t); await gravar(atual); atual = +b.dataset.f; mostrar(); };
+  $("#b-verificar").onclick = () => {
+    const linhas = $$("#moldura table.vf tr"), r = $("#res"); r.hidden = false;
+    if (!linhas.length) { r.textContent = "Esta ficha não tem perguntas de Verdadeiro ou Falso. Experimenta a ficha 2."; return; }
+    let certas = 0, res = 0;
+    linhas.forEach((tr) => { const s = $("button[aria-pressed=true]", tr); tr.classList.remove("certo", "errado"); if (!s) return; res++; const ok = s.dataset.v === tr.dataset.certo; if (ok) certas++; tr.classList.add(ok ? "certo" : "errado"); });
+    r.textContent = res ? `Acertaste ${certas} de ${linhas.length}.${certas < res ? " Lê outra vez as frases a vermelho." : " Muito bem!"}` : "Primeiro escolhe V ou F em cada frase.";
+  };
+  $("#b-entregar").onclick = async () => {
+    const b = $("#b-entregar");
+    if (b.dataset.ok !== "1") { const f = feitas().length; b.dataset.ok = "1"; b.textContent = f < 5 ? `Fizeste ${f} de 5. Entregar mesmo assim?` : "Confirmar: entregar"; return; }
+    clearTimeout(t); await gravar(atual);
+    try { if (!e) { await Conta.guardarResposta(w, atual, recolher(), feitas()); } await Conta.entregar(w); e = await Conta.entrega(wid, Conta.utilizador.uid); avisar("Entregue! 🎉 O professor já pode ver."); mostrar(); }
+    catch (x) { avisar(Conta.msg(x)); }
+  };
+  mostrar();
+}
+
+// ---------- Conta, admin e privacidade ----------
+async function vConta() {
+  const u = Conta.utilizador, p = Conta.perfil, v = $("#vista");
+  v.innerHTML = `<section class="painel estreito">
+    <div class="painel-cab"><div class="pessoa-cab"><span class="avatar grande" aria-hidden="true">${esc((p.nome || "?")[0])}</span><div><h1>${esc(p.nome)}</h1><p class="sub">${p.papel === "prof" ? "Professor(a)" : "Aluno(a) · " + esc(ANOS_TXT(p.ano))} · ${esc(u.email || "")}</p></div></div>
+      <button class="btn" id="b-sair">Sair</button></div>
+    ${p.papel === "prof" ? `<div class="cartao"><h2>As minhas fichas adaptadas</h2><div id="l-fichas"><p class="a-carregar">A carregar…</p></div></div>` : ""}
+    <div class="cartao"><h2>Privacidade</h2><p class="sub">Guardamos ${p.papel === "prof" ? "o teu nome, email, anos, disciplinas, turmas, fichas adaptadas e trabalhos" : "o teu nome, ano, turmas e respostas aos trabalhos (só o teu professor os vê)"}. <a href="#privacidade">Ler a política de privacidade</a>.</p>
+      <div class="barra"><button class="btn perigo" id="b-apagar">Apagar a minha conta</button></div><p class="erro" id="c-erro" hidden></p></div>
+  </section>`;
+  $("#b-sair").onclick = async () => { await Conta.sair(); location.hash = ""; avisar("Sessão terminada."); };
+  $("#b-apagar").onclick = async (e) => {
+    const b = e.target; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar: apagar tudo para sempre"; return; }
+    try { await Conta.apagarConta(); location.hash = ""; avisar("Conta apagada."); } catch (x) { const er = $("#c-erro"); er.hidden = false; er.textContent = Conta.msg(x); }
+  };
+  if (p.papel === "prof") {
+    try {
+      const fs = await Conta.minhasFichas();
+      $("#l-fichas").innerHTML = fs.length ? `<ul class="recentes">${fs.map((f) => `<li><button data-abrir="${f.codigo}"><span>${esc(f.titulo || "Ficha")}</span><small>${esc(f.sub || "")} · ${Object.keys(f.f).length} de 5 adaptadas</small></button></li>`).join("")}</ul>`
+        : `<p class="sub">Ainda não adaptaste fichas. Em «Fichas», abre um tema e carrega em «Adaptar texto». Os originais nunca mudam.</p>`;
+      $$("[data-abrir]").forEach((b) => (b.onclick = () => { const k = lerCodigo(b.dataset.abrir); if (!k) return; Object.assign(ESTADO, { ai: k.ai, di: k.di, ti: k.ti, pi: k.pi }); location.hash = "professor"; }));
+    } catch (x) { $("#l-fichas").innerHTML = `<p class="erro">Não foi possível carregar.</p>`; }
+  }
+}
+
+async function vAdmin() {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A carregar…</p>`;
+  const ps = await Conta.profsPorAprovar();
+  v.innerHTML = `<section class="painel estreito"><div class="painel-cab"><h1>Professores por aprovar</h1></div>
+    ${ps.length ? `<ul class="pessoas">${ps.map((p) => `<li><span class="avatar" aria-hidden="true">${esc(p.nome[0] || "?")}</span><span><b>${esc(p.nome)}</b><br><small class="sub">${esc((p.disciplinas || []).join(", "))} · ${esc((p.anos || []).map(ANO_CURTO).join(", "))}</small></span><span class="acoes"><button class="btn principal" data-ok="${p.id}">Aprovar</button></span></li>`).join("")}</ul>`
+      : `<p class="sub">Não há pedidos.</p>`}</section>`;
+  $$("[data-ok]").forEach((b) => (b.onclick = async () => { await Conta.aprovarProf(b.dataset.ok); avisar("Professor aprovado."); vAdmin(); }));
+}
+
+function vPrivacidade() {
+  $("#vista").innerHTML = `<article class="painel estreito texto">
+    <h1>Política de privacidade</h1>
+    <p><b>Quem somos.</b> «Fichas à Medida» é uma app de fichas de trabalho para alunos com medidas de suporte (ACS e ACNS), feita por um professor do Agrupamento de Escolas de Alapraia.</p>
+    <h2>O que guardamos</h2>
+    <ul><li><b>Alunos:</b> primeiro e último nome, ano de escolaridade, as turmas em que pediste para entrar e as respostas aos trabalhos. Não pedimos apelido, data de nascimento, morada nem fotografia.</li>
+    <li><b>Professores:</b> nome, email, anos e disciplinas que leciona, turmas, fichas adaptadas e trabalhos atribuídos.</li>
+    <li>O email e a palavra-passe são geridos pelo Google Firebase Authentication. A palavra-passe nunca é vista por ninguém.</li></ul>
+    <h2>Para que serve</h2><p>Só para o professor atribuir trabalhos e ver as respostas dos seus alunos. Não há publicidade nem partilha com terceiros.</p>
+    <h2>Quem vê o quê</h2><ul><li>O aluno vê só os seus trabalhos e respostas.</li><li>O professor vê só as suas turmas e o nome e as respostas dos alunos que aceitou. Quando pedes para entrar numa turma, esse professor vê o teu nome para te poder aceitar.</li><li>Os outros alunos não veem o teu nome nem as tuas respostas. Ninguém vê o email dos alunos.</li></ul>
+    <h2>Onde fica</h2><p>Nos servidores do Google Firebase na União Europeia (localização eur3).</p>
+    <h2>Menores de 13 anos</h2><p>Os alunos com menos de 13 anos só podem usar a app com autorização do encarregado de educação, que é pedida no registo.</p>
+    <h2>Os teus direitos</h2><p>Podes apagar a tua conta e todos os teus dados a qualquer momento em «A minha conta» → «Apagar a minha conta». Para outras questões, fala com o teu professor ou com o encarregado de proteção de dados do agrupamento.</p>
+    <p class="sub">Não escrevas nas fichas informações sobre a tua saúde ou a tua família.</p>
+    <a class="btn" href="#">← Voltar</a></article>`;
+}
