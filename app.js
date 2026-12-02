@@ -312,6 +312,7 @@ function marcarModo(m) {
 function rota() {
   const h = location.hash.slice(1);
   if (window.speechSynthesis) speechSynthesis.cancel();
+  if (h === "bloco") return vistaBloco();
   if (Conta.ativo()) return rotaNuvem(h);
   if (h === "professor") return vistaProfessor();
   if (h === "aluno") return vistaAlunoEntrada();
@@ -374,8 +375,11 @@ async function vistaProfessor() {
       <div class="barra">
         <button class="btn" id="b-adaptar" aria-pressed="false">✏️ Adaptar texto</button>
         <button class="btn" id="b-repor" hidden>↺ Repor original</button>
+        <button class="btn" id="b-imp1">🖨️ Imprimir esta</button>
         <button class="btn" id="b-imprimir">🖨️ Imprimir as 5</button>
         <button class="btn" id="b-word">⬇️ Word (as 5)</button>
+        <button class="btn" id="b-bloco1">➕ Esta ao bloco</button>
+        <button class="btn" id="b-bloco5">➕ As 5 ao bloco</button>
         <button class="btn principal" id="b-tarefa">${Conta.ativo() ? "📌 Dar à turma" : "🔢 Dar ao aluno"}</button>
       </div>
       <p class="estado-edicao" id="estado-edicao"></p>
@@ -445,6 +449,9 @@ async function vistaProfessor() {
   };
   const todas = () => fichas.map((f, i) => `<article class="folha" style="--fs:${f.fs}pt">${html(i)}</article>`).join("");
   $("#b-imprimir").onclick = () => { $("#imprimir").innerHTML = todas(); window.print(); };
+  $("#b-imp1").onclick = () => { $("#imprimir").innerHTML = `<article class="folha" style="--fs:${fichas[fichaAtual].fs}pt">${html(fichaAtual)}</article>`; window.print(); };
+  $("#b-bloco1").onclick = () => blocoJuntar([{ c: codigo, n: fichaAtual }]);
+  $("#b-bloco5").onclick = () => blocoJuntar([0, 1, 2, 3, 4].map((n) => ({ c: codigo, n })));
   $("#b-word").onclick = () => {
     const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(tema)}</title><style>${CSS_EXPORT}</style></head><body>${todas()}</body></html>`;
     descarregar(nomeFicheiro(`${ano.ano} - ${dI.disciplina} - ${tema} - ${perfil.nome}.doc`), "﻿" + doc, "application/msword");
@@ -509,6 +516,63 @@ function abrirLogin() {
     };
   };
   desenhar(); dlg.showModal();
+}
+
+// ---------- Bloco de impressão: várias fichas num só documento, uma por página ----------
+const blocoLer = () => ler("nee:bloco", []);
+function blocoJuntar(itens) {
+  const b = blocoLer(); let novos = 0;
+  itens.forEach((x) => { if (!b.some((y) => y.c === x.c && y.n === x.n)) { b.push(x); novos++; } });
+  guardar("nee:bloco", b); blocoBarra();
+  avisar(novos ? `${novos} ficha${novos > 1 ? "s" : ""} no bloco (${b.length} no total).` : "Essas fichas já estão no bloco.");
+}
+function blocoBarra() {
+  let el = $("#bloco-barra"); const b = blocoLer();
+  if (!el) { el = document.createElement("a"); el.id = "bloco-barra"; el.className = "bloco-barra"; el.href = "#bloco"; document.body.appendChild(el); }
+  el.hidden = !b.length || location.hash === "#bloco";
+  el.innerHTML = `🗂️ Bloco de impressão: <b>${b.length}</b> ficha${b.length === 1 ? "" : "s"} · Ver e imprimir →`;
+}
+/** Monta as fichas do bloco (com as adaptações do professor). */
+async function blocoFichas() {
+  const out = [];
+  for (const it of blocoLer()) {
+    const k = lerCodigo(it.c); if (!k) continue;
+    const ano = INDICE[k.ai], dI = ano.disciplinas[k.di], perfil = PERFIS[k.pi];
+    const d = await carregarDisc(ano.id, dI.id), fs = montarFichas(d, k.ti, perfil), f = fs[it.n];
+    let ed = {}; try { ed = await Conta.lerEdicoes(it.c); } catch (e) {}
+    out.push({ ...it, titulo: `${dI.temas[k.ti]} — ${f.titulo}`, sub: `${ano.ano} · ${dI.disciplina} · ${perfil.grupo} ${perfil.nome}`, fs: f.fs, html: ed[it.n] ? limparHtml(ed[it.n]) : f.html });
+  }
+  return out;
+}
+async function vistaBloco() {
+  if (Conta.ativo()) { await Conta.iniciar(); if (typeof navNuvem === "function") navNuvem(); }
+  marcarModo("professor");
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A preparar o bloco…</p>`;
+  const fs = await blocoFichas(); blocoBarra();
+  v.innerHTML = `<section class="painel estreito">
+    <a class="voltar" href="#professor">← Voltar às fichas</a>
+    <div class="painel-cab"><div><h1>Bloco de impressão</h1><p class="sub">Um só documento, uma ficha por página. Para PDF: «Imprimir» → «Guardar como PDF».</p></div>
+      <div class="barra"><button class="btn principal" id="bl-imp" ${fs.length ? "" : "disabled"}>🖨️ Imprimir / PDF</button><button class="btn" id="bl-word" ${fs.length ? "" : "disabled"}>⬇️ Word</button></div></div>
+    ${fs.length ? `<ol class="bloco-lista">${fs.map((f, i) => `<li><span class="t-info"><b>${esc(f.titulo)}</b><small>${esc(f.sub)}</small></span>
+      <span class="acoes"><button class="btn" data-sobe="${i}" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button class="btn" data-desce="${i}" ${i < fs.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button><button class="btn" data-tira="${i}">Tirar</button></span></li>`).join("")}</ol>
+      <div class="barra"><button class="btn perigo" id="bl-limpar">Esvaziar bloco</button></div>`
+      : `<div class="vazio pequeno"><span class="porta-ic" aria-hidden="true">🗂️</span><p>O bloco está vazio. Nas fichas, usa «➕ Esta ao bloco» ou «➕ As 5 ao bloco». Podes juntar fichas de vários temas, anos e perfis.</p></div>`}
+  </section>`;
+  const docHtml = () => fs.map((f) => `<article class="folha" style="--fs:${f.fs}pt">${f.html}</article>`).join("");
+  if (fs.length) {
+    $("#bl-imp").onclick = () => { $("#imprimir").innerHTML = docHtml(); window.print(); };
+    $("#bl-word").onclick = () => {
+      const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Bloco de fichas</title><style>${CSS_EXPORT}</style></head><body>${docHtml()}</body></html>`;
+      descarregar(`Bloco de fichas (${fs.length}) - ${new Date().toISOString().slice(0, 10)}.doc`, "\ufeff" + doc, "application/msword");
+    };
+  }
+  v.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return; const lista = blocoLer();
+    if (b.dataset.tira) { lista.splice(+b.dataset.tira, 1); guardar("nee:bloco", lista); vistaBloco(); }
+    if (b.dataset.sobe) { const i = +b.dataset.sobe; [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]]; guardar("nee:bloco", lista); vistaBloco(); }
+    if (b.dataset.desce) { const i = +b.dataset.desce; [lista[i + 1], lista[i]] = [lista[i], lista[i + 1]]; guardar("nee:bloco", lista); vistaBloco(); }
+    if (b.id === "bl-limpar") { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar: esvaziar"; return; } guardar("nee:bloco", []); vistaBloco(); }
+  };
 }
 
 // ---------- Aluno ----------
@@ -626,7 +690,8 @@ async function vistaAlunoTarefa(c) {
     $("#vista").innerHTML = `<p class="erro">Não foi possível carregar as fichas. Verifica a ligação à internet e recarrega a página.</p>`; return;
   }
   if ("speechSynthesis" in window) speechSynthesis.getVoices();
-  addEventListener("hashchange", () => { fichaAtual = 0; rota(); window.scrollTo(0, 0); });
+  addEventListener("hashchange", () => { fichaAtual = 0; rota(); window.scrollTo(0, 0); blocoBarra(); });
+  blocoBarra();
   const bc = $("#b-conta");
   if (bc) bc.onclick = () => (Conta.utilizador ? (location.hash = "conta") : abrirLogin());
   if (Conta.ativo()) { $("#vista").innerHTML = `<p class="a-carregar">A entrar…</p>`; await Conta.iniciar(); Conta.aoMudar(() => rota()); }

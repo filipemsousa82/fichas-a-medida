@@ -382,3 +382,14 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 .interruptor span { display: grid; gap: 2px; } .interruptor small { color: var(--suave); }
 .interruptor:has(input:checked) { border-color: var(--acento); background: var(--acento-fraco); }
 .t-info small { display: block; }
+
+/* Bloco de impressão */
+.bloco-barra { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+  background: var(--acento); color: var(--sobre-acento); text-decoration: none; padding: 10px 16px; border-radius: 999px; box-shadow: var(--sombra); font-family: var(--f-titulo); font-size: .95rem; max-width: calc(100vw - 32px); }
+.bloco-lista { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.bloco-lista li { padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.bloco-lista li > * { vertical-align: middle; }
+.bloco-lista li { display: list-item; }
+.bloco-lista .t-info { display: inline-grid; min-width: 0; max-width: 100%; }
+.bloco-lista .acoes { display: inline-flex; float: right; }
+@media print { .bloco-barra { display: none !important; } }
