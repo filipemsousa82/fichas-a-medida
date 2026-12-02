@@ -333,7 +333,7 @@ async function vEntregaProf(wid, aluno) {
   $("#seps").onclick = (x) => { const b = x.target.closest(".separador"); if (b) { atual = +b.dataset.f; mostrar(); } };
   if (e) {
     $("#b-visto").onclick = async () => { await Conta.comentar(e.id, $("#c-coment").value.trim()); avisar("Guardado. O aluno vê o teu comentário."); };
-    if ($("#b-reabrir")) $("#b-reabrir").onclick = async () => { await Conta.reabrir(e.id); avisar("Devolvido. O aluno pode corrigir e voltar a entregar."); vEntregaProf(wid, aluno); };
+    if ($("#b-reabrir")) $("#b-reabrir").onclick = async () => { await Conta.reabrir(e.id, w, aluno); avisar("Devolvido. O aluno pode corrigir e voltar a entregar."); vEntregaProf(wid, aluno); };
   }
   mostrar();
 }
@@ -410,8 +410,10 @@ async function vFazer(wid) {
   $("#b-mais").onclick = () => mudar(0.1); $("#b-menos").onclick = () => mudar(-0.1);
   const topo = () => {
     $("#coment").innerHTML = (e && e.comentario ? `<div class="comentario"><b>💬 O professor diz:</b> ${esc(e.comentario)}</div>` : "") +
-      (entregue() ? `<div class="resultado">✅ Já entregaste este trabalho. ${e.visto ? "O professor já o viu." : "O professor ainda não o viu."}</div>` : "");
+      (entregue() ? `<div class="resultado">✅ Já entregaste este trabalho. ${e.visto ? "O professor já o viu." : "O professor ainda não o viu."}</div>` : "") +
+      (entregue() && fichas.length === 5 ? `<div class="galeria-aviso"><span aria-hidden="true">🖼️</span><span>Já podes ver os projetos dos teus colegas sobre este tema.</span><button class="btn principal" id="b-galeria">Ver projetos dos colegas</button></div>` : "");
     $("#b-entregar").hidden = entregue(); $("#b-verificar").hidden = false;
+    if ($("#b-galeria")) $("#b-galeria").onclick = () => vGaleria(w);
   };
   let recolher = null, t;
   const gravar = async (n) => {
@@ -440,7 +442,12 @@ async function vFazer(wid) {
     const b = $("#b-entregar");
     if (b.dataset.ok !== "1") { const f = feitas().length; b.dataset.ok = "1"; b.textContent = f < 5 ? `Fizeste ${f} de 5. Entregar mesmo assim?` : "Confirmar: entregar"; return; }
     clearTimeout(t); await gravar(atual);
-    try { if (!e) { await Conta.guardarResposta(w, atual, recolher(), feitas()); } await Conta.entregar(w); e = await Conta.entrega(wid, Conta.utilizador.uid); avisar("Entregue! 🎉 O professor já pode ver."); mostrar(); }
+    try {
+      if (!e) { await Conta.guardarResposta(w, atual, recolher(), feitas()); }
+      await Conta.entregar(w); e = await Conta.entrega(wid, Conta.utilizador.uid);
+      if (fichas.length === 5 && feitas().includes(4)) await Conta.publicarProjeto(w, w.fichas[4], JSON.parse(resp[4])).catch((x) => console.warn(x));
+      avisar("Entregue! 🎉 O professor já pode ver."); mostrar();
+    }
     catch (x) { avisar(Conta.msg(x)); }
   };
   mostrar();
@@ -495,4 +502,28 @@ function vPrivacidade() {
     <h2>Os teus direitos</h2><p>Podes apagar a tua conta e todos os teus dados a qualquer momento em «A minha conta» → «Apagar a minha conta». Para outras questões, fala com o teu professor ou com o encarregado de proteção de dados do agrupamento.</p>
     <p class="sub">Não escrevas nas fichas informações sobre a tua saúde ou a tua família.</p>
     <a class="btn" href="#">← Voltar</a></article>`;
+}
+
+// ---------- Galeria de projetos dos colegas ----------
+async function vGaleria(w) {
+  const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A carregar os projetos…</p>`;
+  let ps = [], meu = false;
+  try { [meu, ps] = await Promise.all([Conta.temProjetoPublicado(w), Conta.projetosDosColegas(w)]); }
+  catch (x) { ps = null; }
+  v.innerHTML = `<section class="painel">
+    <a class="voltar" href="#fazer-${w.id}">← Voltar ao meu trabalho</a>
+    <div class="painel-cab"><div><h1>Projetos dos colegas</h1><p class="sub">${esc(w.titulo)} · só aparecem os projetos já entregues</p></div></div>
+    ${!meu ? `<div class="vazio pequeno"><span class="porta-ic" aria-hidden="true">🔒</span><p>Para veres os projetos dos colegas, faz a ficha 5 (Projeto) e entrega o trabalho.</p></div>`
+      : ps === null ? `<p class="erro">Não foi possível carregar. Verifica a internet.</p>`
+      : ps.length ? `<div class="grelha">${ps.map((p, i) => `<button class="cartao-aluno" data-i="${i}"><span class="avatar grande" aria-hidden="true">${esc((p.nome || "?")[0])}</span><b>${esc(p.nome)}</b><span class="sub">${p.quando ? quando(p.quando) : ""}</span></button>`).join("")}</div><div id="g-ver"></div>`
+      : `<div class="vazio pequeno"><span class="porta-ic" aria-hidden="true">⏳</span><p>Ainda nenhum colega entregou o projeto deste tema. Volta mais tarde.</p></div>`}
+  </section>`;
+  $$("[data-i]").forEach((b) => (b.onclick = () => {
+    const p = ps[+b.dataset.i];
+    $("#g-ver").innerHTML = `<h2 class="titulo-sec">Projeto de ${esc(p.nome)}</h2><div class="folha-moldura">${folhaHtml({ html: limparHtml(p.ficha), fs: p.fs })}</div>`;
+    const fo = $("#g-ver .folha"); let r = null; try { r = JSON.parse(p.r); } catch (x) {}
+    tornarInterativa(fo, r, () => {}, p.pre); soLeitura(fo);
+    $$(".cab-escola, .ref", fo).forEach((x) => x.remove());
+    $("#g-ver").scrollIntoView({ behavior: "smooth" });
+  }));
 }

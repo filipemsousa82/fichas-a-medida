@@ -74,6 +74,23 @@ service cloud.firestore {
       allow delete: if entrou() && resource.data.prof == eu();
     }
 
+    // Galeria de projetos: cada aluno publica o seu projeto depois de entregar; só o veem os colegas da MESMA turma
+    // que também já publicaram o projeto do MESMO tema (qualquer nível), e o professor da turma.
+    match /galeria/{gid} {
+      allow read: if entrou() && (resource.data.aluno == eu()
+        || turmaDe(resource.data.turma).prof == eu()
+        || exists(/databases/$(database)/documents/galeria/$(resource.data.turma + '_' + resource.data.tema + '_' + eu())));
+      allow create, update: if eAluno()
+        && request.resource.data.aluno == eu()
+        && gid == request.resource.data.turma + '_' + request.resource.data.tema + '_' + eu()
+        && aceiteEm(request.resource.data.turma)
+        && get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.turma == request.resource.data.turma
+        && get(/databases/$(database)/documents/trabalhos/$(request.resource.data.trabalho)).data.tema == request.resource.data.tema
+        && get(/databases/$(database)/documents/entregas/$(request.resource.data.trabalho + '_' + eu())).data.estado == 'entregue'
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 20 && !request.resource.data.nome.matches('.* .*');
+      allow delete: if entrou() && (resource.data.aluno == eu() || turmaDe(resource.data.turma).prof == eu());
+    }
+
     match /entregas/{eid} {
       allow read: if entrou() && (resource == null || resource.data.aluno == eu() || resource.data.prof == eu());
       allow create: if eAluno()

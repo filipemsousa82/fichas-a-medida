@@ -452,7 +452,7 @@ async function vistaProfessor() {
   let link = "";
   $("#b-tarefa").onclick = async () => {
     if (Conta.ativo()) {
-      return dlgAtribuir({ titulo: tema, sub, base: codigo, perfil: `${perfil.grupo} ${perfil.nome}`, disciplina: dI.disciplina, ano: ano.id,
+      return dlgAtribuir({ titulo: tema, sub, base: codigo, tema: codigo.slice(0, 5), perfil: `${perfil.grupo} ${perfil.nome}`, disciplina: dI.disciplina, ano: ano.id,
         fichas: fichas.map((f, i) => html(i)), fs: fichas.map((f) => f.fs), titulos: fichas.map((f) => f.titulo), pre: !!d.pre });
     }
     const p = $("#painel-tarefa");

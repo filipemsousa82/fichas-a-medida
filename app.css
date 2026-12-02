@@ -363,3 +363,5 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 .folha.so-ler button.chk:disabled { cursor: default; color: var(--tinta); }
 .texto { line-height: 1.6; } .texto h1 { margin: 0; } .texto h2 { font-size: 1.15rem; margin: 1em 0 .2em; } .texto p, .texto ul { margin: .3em 0; max-width: 70ch; }
 .modos:empty { display: none; }
+.galeria-aviso { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--marca2-fraco); border: 1px solid var(--marca2); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
+.galeria-aviso span:nth-child(2) { flex: 1; min-width: 12em; }

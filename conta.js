@@ -14,6 +14,7 @@ const Conta = (() => {
   let auth = null, db = null, FV = null, utilizador = null, perfil = null, admin = false, pronto = null;
   const ouvintes = [];
   const ativo = () => !!window.FIREBASE_CONFIG;
+  const primeiroNome = (n) => (n || "").trim().split(/\s+/)[0];
 
   function script(src) {
     return new Promise((ok, falha) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => falha(new Error("Sem ligação ao serviço de contas.")); document.head.appendChild(s); });
@@ -158,7 +159,25 @@ const Conta = (() => {
     await ref.collection("respostas").doc(String(n)).set({ r: JSON.stringify(r) });
   }
   async function entregar(w) { return db.collection("entregas").doc(idEntrega(w.id, utilizador.uid)).update({ estado: "entregue", entregueEm: FV.serverTimestamp() }); }
-  async function reabrir(eid) { return db.collection("entregas").doc(eid).update({ estado: "em curso" }); }
+  async function reabrir(eid, w, aluno) {
+    await db.collection("entregas").doc(eid).update({ estado: "em curso" });
+    if (w) await db.collection("galeria").doc(idGaleria(w, aluno)).delete().catch(() => {});
+  }
+
+  // ---- Galeria de projetos: depois de entregar, o aluno vê os projetos entregues dos colegas da mesma turma sobre o mesmo tema ----
+  const temaDe = (w) => w.tema || String(w.base || "").slice(0, 5);
+  const idGaleria = (w, uid) => `${w.turma}_${temaDe(w)}_${uid}`;
+  async function publicarProjeto(w, ficha, r) {
+    return db.collection("galeria").doc(idGaleria(w, utilizador.uid)).set({
+      turma: w.turma, tema: temaDe(w), trabalho: w.id, aluno: utilizador.uid, nome: primeiroNome(perfil.nome),
+      titulo: w.titulo, ficha, r: JSON.stringify(r || []), fs: (w.fs && w.fs[4]) || 12, pre: !!w.pre, quando: FV.serverTimestamp(),
+    });
+  }
+  async function projetosDosColegas(w) {
+    const s = await db.collection("galeria").where("turma", "==", w.turma).where("tema", "==", temaDe(w)).get();
+    return docs(s).filter((p) => p.aluno !== utilizador.uid);
+  }
+  async function temProjetoPublicado(w) { const s = await db.collection("galeria").doc(idGaleria(w, utilizador.uid)).get(); return s.exists; }
   async function comentar(eid, comentario) { return db.collection("entregas").doc(eid).update({ comentario, visto: true }); }
 
   // ---- Admin ----
@@ -169,6 +188,7 @@ const Conta = (() => {
   async function apagarConta() {
     const uid = utilizador.uid;
     if (perfil && perfil.papel === "aluno") {
+      const gs = await db.collection("galeria").where("aluno", "==", uid).get(); for (const g of gs.docs) await g.ref.delete();
       const es = await db.collection("entregas").where("aluno", "==", uid).get();
       for (const e of es.docs) { const rs = await e.ref.collection("respostas").get(); for (const r of rs.docs) await r.ref.delete(); await e.ref.delete(); }
       const ts = await turmasDoAno(perfil.ano);
@@ -187,7 +207,7 @@ const Conta = (() => {
     lerEdicoes, guardarEdicao, minhasFichas,
     criarTurma, minhasTurmas, turmasDoAno, turma, apagarTurma, listarMembros, pedirEntrada, meuEstado, aceitar, remover, minhasInscricoes,
     atribuir, trabalhosDaTurma, trabalho, apagarTrabalho, meusTrabalhos,
-    entrega, entregasDoTrabalho, respostas, guardarResposta, entregar, reabrir, comentar,
+    entrega, entregasDoTrabalho, respostas, guardarResposta, entregar, reabrir, comentar, publicarProjeto, projetosDosColegas, temProjetoPublicado,
     profsPorAprovar, aprovarProf, apagarConta,
   };
 })();
