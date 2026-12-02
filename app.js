@@ -10,7 +10,13 @@ const PERFIS = [
   { id: "g1", grupo: "ACNS", curto: "Grau 1", nome: "Grau 1 - Com apoio", nivel: 3, apoio: true },
   { id: "g2", grupo: "ACNS", curto: "Grau 2", nome: "Grau 2 - Regular", nivel: 4, apoio: true },
   { id: "g3", grupo: "ACNS", curto: "Grau 3", nome: "Grau 3 - Aprofundamento", nivel: 5, apoio: false },
+  { id: "n4", grupo: "ACS", curto: "Nível 4", nome: "Nível 4 - Multideficiência", nivel: 6, apoio: false },
 ];
+const P_MULTI = 6; // índice do Nível 4 (só na secção Multideficiência)
+const eMulti = (ano) => !!ano && ano.id === "multi";
+/** Ordem de apresentação dos anos (Multideficiência no fim); os índices (e os códigos) não mudam. */
+const ORDEM_ANOS = () => INDICE.map((_, i) => i).sort((x, y) => (eMulti(INDICE[x]) - eMulti(INDICE[y])) || x - y);
+const ANO_ROTULO = (id) => (id === "pre" ? "Pré" : id === "multi" ? "Multi" : id + ".º");
 const DESC_PERFIL = {
   n1: "Adaptações curriculares significativas: vocabulário e frases curtas.",
   n2: "Adaptações curriculares significativas: textos simples e explicação por palavras próprias.",
@@ -18,8 +24,9 @@ const DESC_PERFIL = {
   g1: "Medidas não significativas: conteúdo do ano com apoio (palavras-chave à vista).",
   g2: "Medidas não significativas: conteúdo regular do ano, com palavras-chave.",
   g3: "Medidas não significativas: aprofundamento do conteúdo do ano.",
+  n4: "Multideficiência (VAE): atividades funcionais e sensoriais, comunicação por escolhas e registo do apoio dado.",
 };
-const FS = { normal: { 1: 15, 2: 13, 3: 12, 4: 12, 5: 12 }, grande: { 1: 16, 2: 15, 3: 14, 4: 14, 5: 14 } };
+const FS = { normal: { 1: 15, 2: 13, 3: 12, 4: 12, 5: 12, 6: 16 }, grande: { 1: 16, 2: 15, 3: 14, 4: 14, 5: 14, 6: 18 } };
 
 // ---------- Utilitários ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -60,16 +67,18 @@ async function carregarDisc(anoId, discId) {
 }
 
 // ---------- Códigos de tarefa: AA DD TT P (ano, disciplina, tema, perfil) ----------
-function fazerCodigo(ai, di, ti, pi) { return `${ai}${String(di).padStart(2, "0")}${String(ti).padStart(2, "0")}${pi + 1}`; }
+function fazerCodigo(ai, di, ti, pi) { return `${ai < 10 ? ai : String(ai).padStart(2, "0")}${String(di).padStart(2, "0")}${String(ti).padStart(2, "0")}${pi + 1}`; }
+/** 6 dígitos para os anos 0-9 (pré ao 9.º); 7 dígitos (ano com 2) para os seguintes (10.º-12.º, Multideficiência). */
 function lerCodigo(c) {
   c = String(c).replace(/\D/g, "");
-  if (c.length !== 6) return null;
-  const ai = +c[0], di = +c.slice(1, 3), ti = +c.slice(3, 5), pi = +c[5] - 1;
+  if (c.length !== 6 && c.length !== 7) return null;
+  const k = c.length - 6, ai = +c.slice(0, 1 + k), di = +c.slice(1 + k, 3 + k), ti = +c.slice(3 + k, 5 + k), pi = +c[5 + k] - 1;
   const ano = INDICE[ai]; if (!ano) return null;
   const disc = ano.disciplinas[di]; if (!disc || !disc.temas[ti] || !PERFIS[pi]) return null;
   return { ai, di, ti, pi, codigo: c };
 }
-const mostrarCodigo = (c) => (c.length === 8 ? c.slice(0, 4) + " " + c.slice(4) : c.slice(0, 3) + " " + c.slice(3));
+const mostrarCodigo = (c) => (c.length >= 7 ? c.slice(0, 4) + " " + c.slice(4) : c.slice(0, 3) + " " + c.slice(3));
+const temaDoCodigo = (c) => String(c).slice(0, -1);
 
 // ---------- Construção das fichas (mesma lógica do gerador DOCX) ----------
 const LINHA = `<div class="linha"></div>`;
@@ -132,6 +141,36 @@ function fichasDoTema(t, nivel) {
   return F;
 }
 
+// ---------- Multideficiência (Nível 4): 5 atividades por tema ----------
+const APOIO = "☐ Fez com ajuda total &nbsp; ☐ Fez com alguma ajuda &nbsp; ☐ Fez sozinho(a)";
+const MULTI_REGISTO = "<h2>📒 Registo do adulto</h2><p>Participação: ☐ 😀 Gostou &nbsp; ☐ 😐 Indiferente &nbsp; ☐ 🙁 Recusou</p>" +
+  "<p>Comunicou por: ☐ olhar &nbsp; ☐ gesto/apontar &nbsp; ☐ som/voz &nbsp; ☐ imagem/símbolo &nbsp; ☐ palavra</p><p>Notas:</p>" + LINHA;
+const cartoes = (xs) => `<table class="cartoes"><tr>${xs.map(([e, n]) => `<td><span class="emo">${e}</span><br>${n}</td>`).join("")}</tr></table>`;
+function fichasMulti(t) {
+  const F = [];
+  F.push(["Explorar com os sentidos", `Explorar os materiais de «${t.tema}» com os sentidos e mostrar o que sente.`, [
+    "<h2>1. Vamos ver, tocar, cheirar e ouvir.</h2><p>O adulto mostra cada material, um de cada vez, e espera pela reação.</p>",
+    tabela(t.materiais.map(([e, n]) => [`<span class="emo">${e}</span> ${n}`, "☐ 👀 &nbsp; ☐ ✋ &nbsp; ☐ 👃 &nbsp; ☐ 👂", "☐ 😀 &nbsp; ☐ 😐 &nbsp; ☐ 🙁"]), ["Material", "Explorei com", "Como me senti"]),
+    `<h2>2. Experiência sensorial</h2><p>${t.sensorial}</p>`, `<p>${APOIO}</p>`]]);
+  F.push(["Escolher e comunicar", "Fazer escolhas e comunicar o que quero (olhar, apontar, tocar, dizer).", [
+    "<h2>1. O que queres? Olha, aponta ou toca no cartão.</h2>", cartoes(t.escolhas),
+    "<h2>2. Sim ou não?</h2>", cartoes([["👍", "Sim"], ["👎", "Não"]]),
+    `<p>Pergunta do adulto: ${t.pergunta}</p>`, "<p>Resposta: ☐ Sim &nbsp; ☐ Não &nbsp; ☐ Não respondeu</p>", `<p>${APOIO}</p>`]]);
+  F.push(["Fazer passo a passo", "Seguir os passos da atividade, um de cada vez.", [
+    "<h2>Os passos</h2><p>O adulto mostra o cartão de cada passo, diz o passo e ajuda só o necessário.</p>",
+    tabela(t.passos.map(([e, p], i) => [`<b>${i + 1}</b>`, `<span class="emo">${e}</span>`, p, "☐ Ajuda total<br>☐ Alguma ajuda<br>☐ Sozinho(a)"]), ["", "", "Passo", "Como fez"])]]);
+  F.push(["Mostrar e partilhar", "Mostrar o trabalho feito e partilhá-lo com os outros.", [
+    `<h2>1. Mostrar</h2><p>${t.partilha}</p>`,
+    "<h2>2. A fotografia do meu trabalho</h2><p>Cola aqui uma fotografia ou faz um desenho.</p>" + caixa(260),
+    "<h2>3. Mostrei a…</h2><p>☐ 👩‍🏫 professor(a) &nbsp; ☐ 🧒 colegas &nbsp; ☐ 👪 família &nbsp; ☐ 🏫 outra turma</p>", `<p>${APOIO}</p>`]]);
+  F.push(["Avaliar e continuar", "Rever a atividade, dizer se gostei e o que posso fazer a seguir.", [
+    "<h2>1. Gostei?</h2>", cartoes([["😀", "Gostei muito"], ["😐", "Mais ou menos"], ["🙁", "Não gostei"]]),
+    "<h2>2. Objetivos trabalhados (o adulto assinala)</h2>", tabela(t.objetivos.map((o) => [o, "☐ Ainda não &nbsp; ☐ Em progresso &nbsp; ☐ Conseguiu"]), ["Objetivo", "Como está"]),
+    `<h2>3. Para continuar</h2><p>${t.continuar}</p>`,
+    `<h2>4. Adaptações possíveis</h2><p>${t.adaptar}</p>`]]);
+  return F;
+}
+
 const RESP = "<p><b>Podes responder como preferires:</b> ✏️ escrever · 🎨 desenhar ou esquematizar · 🗣️ explicar oralmente · 💻 no computador</p>";
 const DIARIO = "<h2>📒 Registo pessoal</h2><p>O que aprendi hoje:</p>" + LINHA +
   "<p>Como correu: ☐ Bem ☐ Mais ou menos ☐ Foi difícil &nbsp;&nbsp; Precisei de ajuda: ☐ Não ☐ Um pouco ☐ Sim</p>";
@@ -150,6 +189,13 @@ function montarFichas(d, ti, perfil) {
   const t = d.temas[ti], nivel = perfil.nivel, atividade = d.tipo === "atividade";
   const palavra = atividade ? "Atividade" : "Ficha";
   const fs = (d.letra_grande ? FS.grande : FS.normal)[nivel];
+  if (d.tipo === "multi") return fichasMulti(t).map(([titulo, objetivo, blocos], i) => {
+    const h = `<p class="cab-escola"><b>${esc(cabEscola())}</b> | VAE · Multideficiência | ${d.disciplina} | <b>${PERFIS[P_MULTI].nome}</b></p>` +
+      `<p>Nome: <span class="campo"></span> &nbsp; Data: <span class="campo curto"></span></p>` +
+      `<h1>${t.emoji || ""} ${t.tema}</h1><h2>Atividade ${i + 1} de 5 — ${titulo}</h2><p>🎯 <b>Objetivo:</b> ${objetivo}</p>` +
+      blocos.join("") + MULTI_REGISTO + `<p class="ref">Referência: ${t.ae}</p>`;
+    return { titulo, html: h.replace(/☐\s?/g, '<span class="chk"></span> '), fs: (d.letra_grande ? FS.grande : FS.normal)[6] };
+  });
   return fichasDoTema(t, nivel).map(([titulo, objetivo, blocos], i) => {
     let h = `<p class="cab-escola"><b>${esc(cabEscola())}</b> | ${d.ano} | ${d.disciplina} | <b>${perfil.nome}</b></p>` +
       `<p>Nome: <span class="campo"></span> &nbsp; Data: <span class="campo curto"></span></p>` +
@@ -317,10 +363,11 @@ function rota() {
   const h = location.hash.slice(1);
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (h === "bloco") return vistaBloco();
+  if (h === "explorar") return (async () => { if (Conta.ativo()) { await Conta.iniciar(); if (typeof navNuvem === "function") navNuvem(); } vistaExplorar(); })();
   if (Conta.ativo()) return rotaNuvem(h);
   if (h === "professor") return vistaProfessor();
   if (h === "aluno") return vistaAlunoEntrada();
-  if (/^t-\d{6}$/.test(h)) return vistaAlunoTarefa(h.slice(2));
+  if (/^t-\d{6,7}$/.test(h)) return vistaAlunoTarefa(h.slice(2));
   return vistaInicio();
 }
 
@@ -328,13 +375,15 @@ function rota() {
 function vistaInicio() {
   marcarModo(null);
   const temas = INDICE.reduce((s, a) => s + a.disciplinas.reduce((x, d) => x + d.temas.length, 0), 0);
+  const nFichas = INDICE.reduce((s, a) => s + a.disciplinas.reduce((x, d) => x + d.temas.length * (eMulti(a) ? 5 : 30), 0), 0);
   const discs = INDICE.reduce((s, a) => s + a.disciplinas.length, 0);
   $("#vista").innerHTML = `<section class="inicio">
     <div class="inicio-cab"><h1>Fichas adaptadas para alunos com medidas ACS e ACNS</h1>
-    <p>Do pré-escolar ao 9.º ano, com base nas Aprendizagens Essenciais. Cada tema tem 5 fichas (Descobrir, Compreender, Praticar, Aplicar e Projeto) em 6 perfis de dificuldade.</p></div>
-    <div class="numeros"><span><b>${INDICE.length}</b> anos</span><span><b>${discs}</b> disciplinas</span><span><b>${temas}</b> temas</span><span><b>${(temas * 30).toLocaleString("pt-PT")}</b> fichas</span></div>
+    <p>Do pré-escolar ao 12.º ano, com base nas Aprendizagens Essenciais, e atividades para alunos com multideficiência (VAE). Cada tema tem 5 fichas (Descobrir, Compreender, Praticar, Aplicar e Projeto) em 6 perfis de dificuldade.</p></div>
+    <div class="numeros"><span><b>${INDICE.length}</b> anos</span><span><b>${discs}</b> disciplinas</span><span><b>${temas}</b> temas</span><span><b>${nFichas.toLocaleString("pt-PT")}</b> fichas</span></div>
     <div class="portas">
       <a class="porta" href="#professor"><h2>Sou professor</h2><p>Escolhe o ano, a disciplina, o tema e o perfil do aluno. Vê as fichas, adapta o texto, imprime, descarrega em Word ou cria um código para o aluno resolver no ecrã.</p><span class="seta">Escolher fichas →</span></a>
+      <a class="porta" href="#explorar"><h2>Explorar todas as fichas</h2><p>Vê a árvore de todos os anos, disciplinas e temas. Escolhe várias fichas, de vários anos e perfis, e imprime-as de uma vez.</p><span class="seta">Abrir a árvore →</span></a>
       <a class="porta" href="#aluno"><h2>Sou aluno</h2><p>Escreve o código que o professor te deu. Podes escrever, desenhar, ouvir as perguntas e entregar a ficha no fim.</p><span class="seta">Tenho um código →</span></a>
     </div>
     <p class="nota">Os alunos não precisam de conta: o que escrevem fica só no aparelho deles e é entregue ao professor num ficheiro.${Conta.ativo() ? " Os professores podem entrar com uma conta para guardar as suas versões adaptadas (os originais nunca mudam)." : ""}</p>
@@ -352,6 +401,7 @@ async function vistaProfessor() {
   if (!ano.disciplinas[ESTADO.di]) ESTADO.di = 0;
   const dI = ano.disciplinas[ESTADO.di];
   if (!dI.temas[ESTADO.ti]) ESTADO.ti = 0;
+  if (eMulti(ano)) ESTADO.pi = P_MULTI; else if (ESTADO.pi === P_MULTI) ESTADO.pi = 0;
   guardar("nee:prof", ESTADO);
   const perfil = PERFIS[ESTADO.pi];
   const codigo = fazerCodigo(ESTADO.ai, ESTADO.di, ESTADO.ti, ESTADO.pi);
@@ -359,17 +409,18 @@ async function vistaProfessor() {
 
   v.innerHTML = `<div class="prof">
     <aside class="escolha" aria-label="Escolher fichas">
-      <div class="grupo"><h3>Ano</h3><div class="chips">${INDICE.map((a, i) =>
-        `<button class="chip" data-ano="${i}" aria-pressed="${i === ESTADO.ai}">${a.id === "pre" ? "Pré" : a.id + ".º"}</button>`).join("")}</div></div>
+      <div class="grupo"><h3>Ano</h3><div class="chips">${ORDEM_ANOS().map((i) => INDICE[i]).map((a, k, l) => [a, INDICE.indexOf(a)]).map(([a, i]) =>
+        `<button class="chip" data-ano="${i}" aria-pressed="${i === ESTADO.ai}">${ANO_ROTULO(a.id)}</button>`).join("")}</div></div>
       <div class="grupo"><h3>Disciplina</h3><ul class="lista">${ano.disciplinas.map((d, i) =>
         `<li><button data-disc="${i}" aria-pressed="${i === ESTADO.di}">${esc(d.disciplina)}</button></li>`).join("")}</ul></div>
       <div class="grupo"><h3>Tema</h3><ul class="lista">${dI.temas.map((t, i) =>
         `<li><button data-tema="${i}" aria-pressed="${i === ESTADO.ti}"><span class="n">${i + 1}.</span><span>${esc(t)}</span></button></li>`).join("")}</ul></div>
       <div class="grupo perfis"><h3>Perfil do aluno</h3>
+        ${eMulti(ano) ? `<small>ACS: Nível 4 (VAE · Multideficiência)</small><div class="linha-perfis"><button class="perfil" data-perfil="${P_MULTI}" aria-pressed="true"><b>Nível 4</b>Multideficiência</button></div>` : `
         <small>ACS: adaptações curriculares significativas</small>
         <div class="linha-perfis">${PERFIS.slice(0, 3).map((p, i) => `<button class="perfil" data-perfil="${i}" aria-pressed="${i === ESTADO.pi}"><b>${p.curto}</b>${p.nome.split(" - ")[1]}</button>`).join("")}</div>
         <small>ACNS: medidas não significativas</small>
-        <div class="linha-perfis">${PERFIS.slice(3).map((p, i) => `<button class="perfil" data-perfil="${i + 3}" aria-pressed="${i + 3 === ESTADO.pi}"><b>${p.curto}</b>${p.nome.split(" - ")[1]}</button>`).join("")}</div>
+        <div class="linha-perfis">${PERFIS.slice(3, 6).map((p, i) => `<button class="perfil" data-perfil="${i + 3}" aria-pressed="${i + 3 === ESTADO.pi}"><b>${p.curto}</b>${p.nome.split(" - ")[1]}</button>`).join("")}</div>`}
       </div>
     </aside>
     <section class="area" aria-live="polite">
@@ -377,6 +428,7 @@ async function vistaProfessor() {
         <p class="sub">${esc(sub)}</p>
         <p class="sub">${DESC_PERFIL[perfil.id]}</p></div></div>
       <div class="barra">
+        <a class="btn" href="#explorar">🗂️ Explorar todas as fichas</a>
         <button class="btn" id="b-adaptar" aria-pressed="false">✏️ Adaptar texto</button>
         <button class="btn" id="b-repor" hidden>↺ Repor original</button>
         <button class="btn" id="b-imp1">🖨️ Imprimir esta</button>
@@ -465,7 +517,7 @@ async function vistaProfessor() {
   let link = "";
   $("#b-tarefa").onclick = async () => {
     if (Conta.ativo()) {
-      return dlgAtribuir({ titulo: tema, sub, base: codigo, tema: codigo.slice(0, 5), perfil: `${perfil.grupo} ${perfil.nome}`, disciplina: dI.disciplina, ano: ano.id,
+      return dlgAtribuir({ titulo: tema, sub, base: codigo, tema: temaDoCodigo(codigo), perfil: `${perfil.grupo} ${perfil.nome}`, disciplina: dI.disciplina, ano: ano.id,
         fichas: fichas.map((f, i) => html(i)), fs: fichas.map((f) => f.fs), titulos: fichas.map((f) => f.titulo), pre: !!d.pre });
     }
     const p = $("#painel-tarefa");
@@ -538,17 +590,105 @@ function blocoBarra() {
   el.hidden = !b.length || location.hash === "#bloco";
   el.innerHTML = `🗂️ Bloco de impressão: <b>${b.length}</b> ficha${b.length === 1 ? "" : "s"} · Ver e imprimir →`;
 }
-/** Monta as fichas do bloco (com as adaptações do professor). */
-async function blocoFichas() {
-  const out = [];
-  for (const it of blocoLer()) {
-    const k = lerCodigo(it.c); if (!k) continue;
+/** Monta fichas a partir de [{c: código, n: ficha}] (com as adaptações do professor; os originais nunca mudam). */
+async function fichasDe(lista, progresso) {
+  const out = [], eds = {};
+  for (let i = 0; i < lista.length; i++) {
+    const it = lista[i], k = lerCodigo(it.c); if (!k) continue;
     const ano = INDICE[k.ai], dI = ano.disciplinas[k.di], perfil = PERFIS[k.pi];
     const d = await carregarDisc(ano.id, dI.id), fs = montarFichas(d, k.ti, perfil), f = fs[it.n];
-    let ed = {}; try { ed = await Conta.lerEdicoes(it.c); } catch (e) {}
+    if (!(it.c in eds)) { eds[it.c] = {}; try { eds[it.c] = await Conta.lerEdicoes(it.c); } catch (e) {} }
+    const ed = eds[it.c];
     out.push({ ...it, titulo: `${dI.temas[k.ti]} — ${f.titulo}`, sub: `${ano.ano} · ${dI.disciplina} · ${perfil.grupo} ${perfil.nome}`, fs: f.fs, html: comCab(ed[it.n] ? limparHtml(ed[it.n]) : f.html) });
+    if (progresso) progresso(i + 1, lista.length);
   }
   return out;
+}
+const blocoFichas = () => fichasDe(blocoLer());
+const docWord = (titulo, fs) => `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${CSS_EXPORT}</style></head><body>${fs.map((f) => `<article class="folha" style="--fs:${f.fs}pt">${f.html}</article>`).join("")}</body></html>`;
+
+// ---------- Explorar: árvore de todas as fichas, com seleção em vários níveis ----------
+const MAX_SEL = 400;
+const EXP = { sel: new Set(ler("nee:exp-sel", [])), perfis: new Set(ler("nee:exp-perfis", [0])), filtro: "" };
+const expGuardar = () => { guardar("nee:exp-sel", [...EXP.sel]); guardar("nee:exp-perfis", [...EXP.perfis]); };
+/** Lista [{c, n}] da seleção: cada tema escolhido × perfis escolhidos (Multideficiência só com o Nível 4). */
+function expItens() {
+  const out = [];
+  for (const s of EXP.sel) {
+    const [ai, di, ti, n] = s.split("|").map(Number), ano = INDICE[ai]; if (!ano) continue;
+    const ps = eMulti(ano) ? [P_MULTI] : [...EXP.perfis].filter((p) => p !== P_MULTI).sort();
+    for (const p of ps) out.push({ c: fazerCodigo(ai, di, ti, p), n });
+  }
+  return out;
+}
+function vistaExplorar() {
+  marcarModo("professor"); if (typeof marcarNav === "function") marcarNav("explorar");
+  const v = $("#vista");
+  const chave = (ai, di, ti, n) => `${ai}|${di}|${ti}|${n}`;
+  const fichasTema = (ai, di, ti) => [0, 1, 2, 3, 4].map((n) => chave(ai, di, ti, n));
+  const fichasDisc = (ai, di) => INDICE[ai].disciplinas[di].temas.flatMap((_, ti) => fichasTema(ai, di, ti));
+  const fichasAno = (ai) => INDICE[ai].disciplinas.flatMap((_, di) => fichasDisc(ai, di));
+  const estadoDe = (ks) => { const c = ks.filter((k) => EXP.sel.has(k)).length; return c === 0 ? "" : c === ks.length ? "todo" : "parte"; };
+  const filtro = EXP.filtro.toLowerCase();
+  const visivel = (t) => !filtro || t.toLowerCase().includes(filtro);
+  const caixaSel = (tipo, id, ks, rot) => { const e = estadoDe(ks); return `<input type="checkbox" class="exp-cb" data-${tipo}="${id}" ${e === "todo" ? "checked" : ""} ${e === "parte" ? 'data-parte="1"' : ""} aria-label="${esc(rot)}">`; };
+  const arvore = ORDEM_ANOS().map((ai) => [INDICE[ai], ai]).map(([ano, ai]) => {
+    const discs = ano.disciplinas.map((d, di) => {
+      const temas = d.temas.map((t, ti) => !visivel(t) && !visivel(d.disciplina) ? "" : `<li class="exp-tema">${caixaSel("t", `${ai}|${di}|${ti}`, fichasTema(ai, di, ti), t)}
+        <button class="ligar exp-abrir" data-abrir="${ai}|${di}|${ti}">${ti + 1}. ${esc(t)}</button>
+        <span class="exp-fichas">${[0, 1, 2, 3, 4].map((n) => `<label class="exp-f" title="${eMulti(ano) ? "Atividade" : "Ficha"} ${n + 1}"><input type="checkbox" data-f="${chave(ai, di, ti, n)}" ${EXP.sel.has(chave(ai, di, ti, n)) ? "checked" : ""}><span>${n + 1}</span></label>`).join("")}</span></li>`).join("");
+      if (!temas.trim()) return "";
+      const ks = fichasDisc(ai, di), e = estadoDe(ks);
+      return `<li><details ${filtro || e ? "open" : ""}><summary>${caixaSel("d", `${ai}|${di}`, ks, d.disciplina)} ${discVisual ? (typeof discVisual === "function" ? discVisual(d.disciplina).ic : "") : ""} ${esc(d.disciplina)} <small>(${d.temas.length} temas)</small></summary><ul class="exp-temas">${temas}</ul></details></li>`;
+    }).join("");
+    if (!discs.trim()) return "";
+    const e = estadoDe(fichasAno(ai));
+    return `<details class="exp-ano" ${filtro || e ? "open" : ""}><summary>${caixaSel("a", ai, fichasAno(ai), ano.ano)} <b>${esc(eMulti(ano) ? "VAE · Multideficiência" : ano.ano)}</b> <small>${ano.disciplinas.length} ${eMulti(ano) ? "áreas" : "disciplinas"}</small></summary><ul class="exp-discs">${discs}</ul></details>`;
+  }).join("");
+  const itens = expItens(), nPerfis = [...EXP.perfis].filter((p) => p !== P_MULTI).length;
+  v.innerHTML = `<section class="painel">
+    <div class="painel-cab"><div><h1>Explorar todas as fichas</h1><p class="sub">Abre os anos e as disciplinas e marca o que queres: um ano inteiro, uma disciplina, um tema ou só algumas fichas. Carrega no nome de um tema para o veres e adaptares (as tuas adaptações ficam só para ti; os originais nunca mudam).</p></div></div>
+    <div class="cartao exp-topo">
+      <span class="rotulo">Perfis a imprimir <small>(cada tema marcado sai em cada perfil escolhido)</small></span>
+      <div class="chips" id="exp-perfis">${PERFIS.slice(0, 6).map((p, i) => `<button type="button" class="chip" data-p="${i}" aria-pressed="${EXP.perfis.has(i)}">${p.grupo} ${p.curto}</button>`).join("")}<span class="sub">· Multideficiência usa sempre o Nível 4</span></div>
+      <label for="exp-filtro" class="rotulo">Procurar tema ou disciplina</label><input id="exp-filtro" type="search" value="${esc(EXP.filtro)}" placeholder="ex.: frações, Revolução, verbos">
+      <div class="barra exp-acoes"><b id="exp-cont">${itens.length} ficha${itens.length === 1 ? "" : "s"} escolhida${itens.length === 1 ? "" : "s"}</b>
+        <button class="btn principal" id="exp-imp" ${itens.length ? "" : "disabled"}>🖨️ Imprimir / PDF</button>
+        <button class="btn" id="exp-word" ${itens.length ? "" : "disabled"}>⬇️ Word</button>
+        <button class="btn" id="exp-bloco" ${itens.length ? "" : "disabled"}>➕ Juntar ao bloco</button>
+        <button class="btn" id="exp-limpar" ${EXP.sel.size ? "" : "disabled"}>Limpar seleção</button></div>
+      <p class="sub" id="exp-prog" hidden></p>
+      ${!nPerfis && [...EXP.sel].some((s) => !eMulti(INDICE[+s.split("|")[0]])) ? `<p class="erro">Escolhe pelo menos um perfil.</p>` : ""}
+    </div>
+    <div class="exp-arvore">${arvore || `<p class="sub">Nenhum tema encontrado.</p>`}</div>
+  </section>`;
+  $$(".exp-cb[data-parte]").forEach((c) => (c.indeterminate = true));
+  const alternar = (ks, on) => { ks.forEach((k) => (on ? EXP.sel.add(k) : EXP.sel.delete(k))); expGuardar(); vistaExplorar(); };
+  v.onchange = (e) => {
+    const c = e.target; if (c.type !== "checkbox") return;
+    if (c.dataset.f) return alternar([c.dataset.f], c.checked);
+    if (c.dataset.t) { const [ai, di, ti] = c.dataset.t.split("|").map(Number); return alternar(fichasTema(ai, di, ti), c.checked); }
+    if (c.dataset.d) { const [ai, di] = c.dataset.d.split("|").map(Number); return alternar(fichasDisc(ai, di), c.checked); }
+    if (c.dataset.a) return alternar(fichasAno(+c.dataset.a), c.checked);
+  };
+  v.onclick = async (e) => {
+    if (e.target.closest("summary") && e.target.classList.contains("exp-cb")) return; // a caixa não abre/fecha
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.p) { const p = +b.dataset.p; EXP.perfis.has(p) ? EXP.perfis.delete(p) : EXP.perfis.add(p); expGuardar(); return vistaExplorar(); }
+    if (b.dataset.abrir) { const [ai, di, ti] = b.dataset.abrir.split("|").map(Number); Object.assign(ESTADO, { ai, di, ti, pi: eMulti(INDICE[ai]) ? P_MULTI : [...EXP.perfis].filter((p) => p !== P_MULTI)[0] || 0 }); fichaAtual = 0; location.hash = "professor"; return; }
+    if (b.id === "exp-limpar") { EXP.sel.clear(); expGuardar(); return vistaExplorar(); }
+    if (b.id === "exp-bloco") return blocoJuntar(expItens());
+    if (b.id === "exp-imp" || b.id === "exp-word") {
+      const lista = expItens();
+      if (lista.length > MAX_SEL) { avisar(`São ${lista.length} fichas. O máximo de uma vez é ${MAX_SEL}: escolhe menos e imprime por partes.`); return; }
+      const pr = $("#exp-prog"); pr.hidden = false; b.disabled = true;
+      const fs = await fichasDe(lista, (i, n) => (pr.textContent = `A preparar ${i} de ${n}…`));
+      pr.hidden = true; b.disabled = false;
+      if (b.id === "exp-imp") { $("#imprimir").innerHTML = fs.map((f) => `<article class="folha" style="--fs:${f.fs}pt">${f.html}</article>`).join(""); window.print(); }
+      else descarregar(`Fichas (${fs.length}) - ${new Date().toISOString().slice(0, 10)}.doc`, "\ufeff" + docWord("Fichas", fs), "application/msword");
+    }
+  };
+  let tf; $("#exp-filtro").oninput = (e) => { clearTimeout(tf); tf = setTimeout(() => { EXP.filtro = e.target.value.trim(); vistaExplorar(); const f = $("#exp-filtro"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }, 350); };
 }
 async function vistaBloco() {
   if (Conta.ativo()) { await Conta.iniciar(); if (typeof navNuvem === "function") navNuvem(); }

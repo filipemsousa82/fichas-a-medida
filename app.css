@@ -398,3 +398,21 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 .dlg textarea { padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); width: 100%; resize: vertical; }
 .cab-sel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .92rem; color: var(--suave); }
 .cab-sel select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--linha); background: var(--superficie); max-width: 100%; }
+
+/* Explorar fichas */
+.exp-topo { display: grid; gap: 8px; }
+.exp-topo input[type=search] { padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); max-width: 520px; }
+.exp-acoes { align-items: center; }
+.exp-arvore { display: grid; gap: 8px; margin-top: 12px; }
+.exp-ano { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 8px 12px; }
+.exp-ano > summary, .exp-discs summary { cursor: pointer; padding: 6px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.exp-ano > summary small, .exp-discs summary small { color: var(--suave); }
+.exp-discs, .exp-temas { list-style: none; margin: 0; padding-left: 22px; }
+.exp-tema { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0; border-top: 1px dashed var(--linha); }
+.exp-abrir { text-align: left; flex: 1 1 220px; min-width: 0; }
+.exp-fichas { display: inline-flex; gap: 4px; }
+.exp-f { display: inline-flex; align-items: center; gap: 2px; font-size: .85rem; border: 1px solid var(--linha); border-radius: 8px; padding: 2px 6px; cursor: pointer; }
+.exp-cb, .exp-f input { width: 18px; height: 18px; accent-color: var(--acento); }
+/* Multideficiência: cartões grandes de escolha */
+table.cartoes td { text-align: center; padding: 10px; font-size: 1.05em; }
+.emo { font-size: 2.2em; line-height: 1.1; }

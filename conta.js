@@ -144,7 +144,7 @@ const Conta = (() => {
   async function minhasInscricoes() {
     // turmas do meu ano em que tenho pedido ou estou aceite
     if (!perfil || perfil.papel !== "aluno") return [];
-    const ts = await turmasDaEscola(perfil.escola, perfil.ano);
+    const ts = [...await turmasDaEscola(perfil.escola, perfil.ano), ...await turmasDaEscola(perfil.escola, "vae").catch(() => [])];
     const est = await Promise.all(ts.map((t) => meuEstado(t.id).catch(() => null)));
     return ts.map((t, i) => ({ ...t, estado: est[i] }));
   }
@@ -186,7 +186,7 @@ const Conta = (() => {
   }
 
   // ---- Galeria de projetos: depois de entregar, o aluno vê os projetos entregues dos colegas da mesma turma sobre o mesmo tema ----
-  const temaDe = (w) => w.tema || String(w.base || "").slice(0, 5);
+  const temaDe = (w) => w.tema || String(w.base || "").slice(0, -1);
   const idGaleria = (w, uid) => `${w.turma}_${temaDe(w)}_${uid}`;
   async function publicarProjeto(w, ficha, r) {
     return db.collection("galeria").doc(idGaleria(w, utilizador.uid)).set({
@@ -262,7 +262,7 @@ const Conta = (() => {
       const gs = await db.collection("galeria").where("aluno", "==", uid).get(); for (const g of gs.docs) await g.ref.delete();
       const es = await db.collection("entregas").where("aluno", "==", uid).get();
       for (const e of es.docs) { const rs = await e.ref.collection("respostas").get(); for (const r of rs.docs) await r.ref.delete(); await e.ref.delete(); }
-      const ts = await turmasDaEscola(perfil.escola, perfil.ano).catch(() => []);
+      const ts = [...await turmasDaEscola(perfil.escola, perfil.ano).catch(() => []), ...await turmasDaEscola(perfil.escola, "vae").catch(() => [])];
       for (const t of ts) await membros(t.id).doc(uid).delete().catch(() => {});
     } else {
       const fs = await db.collection("users").doc(uid).collection("fichas").get(); for (const f of fs.docs) await f.ref.delete();

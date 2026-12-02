@@ -7,11 +7,16 @@ const DISC_VISUAL = [
   [/ciênc|ciencias|estudo do meio|conhecimento do mundo/i, "🔬", 140], [/hist|hgp/i, "🏛️", 30], [/geogr/i, "🌍", 170],
   [/físico|fisico/i, "⚗️", 280], [/física|fisica|motora/i, "⚽", 100], [/visual|artíst|artist/i, "🎨", 320], [/music/i, "🎵", 300],
   [/tecnol/i, "🛠️", 45], [/tic/i, "💻", 205], [/cidadania|pessoal/i, "🤝", 60],
+  [/culin/i, "🍳", 25], [/oficina/i, "🧰", 35], [/dias especiais|celebra/i, "🎉", 345], [/projeto/i, "🗂️", 200], [/autonomia|vida di/i, "🧼", 185], [/educação especial/i, "🧩", 280],
 ];
 function discVisual(nome) { for (const [re, ic, h] of DISC_VISUAL) if (re.test(nome || "")) return { ic, h }; return { ic: "📄", h: 220 }; }
 const CORES_TURMA = [215, 140, 30, 330, 260, 175, 60, 0];
-const ANOS_TXT = (id) => (id === "pre" ? "Pré-escolar" : `${id}.º ano`);
-const ANO_CURTO = (id) => (id === "pre" ? "Pré" : `${id}.º`);
+const ANOS_TXT = (id) => (id === "pre" ? "Pré-escolar" : id === "vae" ? "VAE (vários anos)" : id === "multi" ? "Multideficiência" : `${id}.º ano`);
+const ANO_CURTO = (id) => (id === "pre" ? "Pré" : id === "vae" ? "VAE" : id === "multi" ? "Multi" : `${id}.º`);
+/** Anos de escolaridade (sem a secção Multideficiência, que não é um ano). */
+const ANOS_ESC = () => INDICE.filter((a) => a.id !== "multi");
+/** Turmas VAE (Educação Especial): juntam alunos de vários anos; os alunos entram por convite ou pedem para entrar. */
+const TURMAS_VAE = ["VAE - 2º e 3º Ciclos", "VAE - Multi - 2º e 3º Ciclos", "VAE-JI+1ºCiclo", "VAE - Secundário"];
 const quando = (t) => (t && t.seconds ? new Date(t.seconds * 1000).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }) : "");
 const primeiro = (n) => (n || "").trim().split(/\s+/)[0];
 
@@ -26,7 +31,7 @@ function navNuvem() {
   const nav = $(".modos"), p = Conta.perfil;
   if (!nav) return;
   let links = [];
-  if (p && p.papel === "prof") links = [["turmas", "As minhas turmas"], ["professor", "Fichas"]];
+  if (p && p.papel === "prof") links = [["turmas", "As minhas turmas"], ["professor", "Fichas"], ["explorar", "Explorar fichas"]];
   else if (p && p.papel === "aluno") links = [["trabalhos", "Os meus trabalhos"]];
   if (Conta.admin) links.push(["admin", "Aprovar"]);
   nav.innerHTML = links.map(([h, t]) => `<a href="#${h}" id="tab-${h}">${t}</a>`).join("");
@@ -188,7 +193,7 @@ async function vBoasVindas(convite) {
       <label for="p-nome">Como te chamas? <small>(primeiro e último nome; só os teus professores o veem)</small></label>
       <input id="p-nome" maxlength="40" autocomplete="name" value="${esc(Conta.utilizador.displayName || "")}" placeholder="Ex.: Rui Costa">
       <span class="rotulo">Em que ano andas?</span>
-      <div class="chips grandes" id="p-ano">${INDICE.map((a) => `<button type="button" class="chip" data-ano="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+      <div class="chips grandes" id="p-ano">${ANOS_ESC().map((a) => `<button type="button" class="chip" data-ano="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
       <label class="consent"><input type="checkbox" id="p-consent"> <span>O meu encarregado de educação sabe e autoriza que eu use esta app. <a href="#privacidade" target="_blank">O que é guardado?</a></span></label>
       <p class="erro" id="p-erro" hidden></p>
       <div class="barra"><button type="button" class="btn" id="p-voltar">← Voltar</button><button class="btn principal grande" type="submit">Começar</button></div>
@@ -218,9 +223,9 @@ async function vBoasVindas(convite) {
       <label for="p-nome">Nome</label><input id="p-nome" maxlength="40" autocomplete="name" value="${esc(Conta.utilizador.displayName || "")}">
       <label class="interruptor"><input type="checkbox" id="p-ee"> <span><b>Sou professor de Educação Especial</b><small>Tens acesso às turmas que apoias, mesmo que tenham sido criadas por outros professores.</small></span></label>
       <div id="p-ee-anos" hidden><span class="rotulo">Que anos apoias? <small>(todas as turmas desses anos nas tuas escolas; turmas soltas escolhes depois)</small></span>
-        <div class="chips grandes" id="p-apoio">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div></div>
+        <div class="chips grandes" id="p-apoio">${[...ANOS_ESC(), { id: "vae" }].map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div></div>
       <span class="rotulo">Que anos lecionas?</span>
-      <div class="chips grandes" id="p-anos">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+      <div class="chips grandes" id="p-anos">${ANOS_ESC().map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div>
       <span class="rotulo">Que disciplinas?</span>
       <div class="chips" id="p-discs">${todas.map((d) => `<button type="button" class="chip disc" data-v="${esc(d)}" aria-pressed="false">${discVisual(d).ic} ${esc(d)}</button>`).join("")}</div>
       ${(Conta.emailEscola() && escola.agrupamento === window.AGRUPAMENTO_ESCOLA) || (convite && convite.papel === "prof") ? "" : `<p class="nota">A tua conta de professor fica à espera de aprovação pelo administrador. Ele vê o pedido no painel da app.</p>`}
@@ -311,9 +316,9 @@ async function dlgApoio() {
   const d = dialogo(`<form class="dlg-in" id="f-apoio" novalidate>
     <div class="dlg-cab"><h2>Turmas que apoio</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
     <span class="rotulo">Anos inteiros <small>(todas as turmas, também as que forem criadas depois)</small></span>
-    <div class="chips" id="ap-anos">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${anos.has(a.id)}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+    <div class="chips" id="ap-anos">${[...ANOS_ESC(), { id: "vae" }].map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${anos.has(a.id)}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
     <span class="rotulo">Ou turmas soltas</span>
-    <div id="ap-turmas">${Object.keys(porAno).length ? INDICE.filter((a) => porAno[a.id]).map((a) => `<p class="sub">${esc(ANOS_TXT(a.id))}</p><div class="chips">${porAno[a.id].map((t) =>
+    <div id="ap-turmas">${Object.keys(porAno).length ? [...ANOS_ESC(), { id: "vae" }].filter((a) => porAno[a.id]).map((a) => `<p class="sub">${esc(ANOS_TXT(a.id))}</p><div class="chips">${porAno[a.id].map((t) =>
       `<button type="button" class="chip" data-t="${t.id}" aria-pressed="${turmas.has(t.id)}">${esc(t.nome)} <small>· ${esc(curtoEscola(t.escola))}</small></button>`).join("")}</div>`).join("")
       : `<p class="sub">Ainda não há turmas criadas por outros professores nas tuas escolas.</p>`}</div>
     <p class="erro" id="ap-erro" hidden></p>
@@ -338,6 +343,8 @@ function dlgNovaTurma() {
   const d = dialogo(`<form class="dlg-in" id="f-turma" novalidate>
     <div class="dlg-cab"><h2>Nova turma</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
     ${p.escolas.length > 1 ? `<span class="rotulo">Escola</span><div class="chips" id="t-esc">${p.escolas.map((c) => `<button type="button" class="chip" data-v="${c}" aria-pressed="${c === escola}">${esc(curtoEscola(c))}</button>`).join("")}</div>` : `<p class="sub">🏫 ${esc(nomeEscola(escola))}</p>`}
+    ${p.ee ? `<span class="rotulo">Turmas VAE <small>(Educação Especial, vários anos)</small></span><div class="chips" id="t-vae">${TURMAS_VAE.map((x) => `<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="false">🧩 ${esc(x)}</button>`).join("")}</div>
+    <p class="sub">Ou uma turma normal:</p>` : ""}
     <span class="rotulo">Ano</span><div class="chips" id="t-ano">${INDICE.filter((a) => anosP.includes(a.id)).map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
     <span class="rotulo">Disciplina</span><div class="chips" id="t-disc"></div>
     ${p.ee ? `<p class="nota">Para alunos que acompanhas fora de uma turma, cria uma turma de apoio: disciplina «Apoio Educação Especial» e convida-os por email.</p>` : ""}
@@ -345,7 +352,8 @@ function dlgNovaTurma() {
     <span class="rotulo">Cor</span><div class="cores" id="t-cor">${CORES_TURMA.map((h, i) => `<button type="button" class="cor" style="--h:${h}" data-v="${h}" aria-pressed="${i === 0}" aria-label="Cor ${i + 1}"></button>`).join("")}</div>
     <p class="sub" id="t-prev"></p><p class="erro" id="t-erro" hidden></p>
     <button class="btn principal" type="submit">Criar turma</button></form>`);
-  const nome = () => `${ano ? ANO_CURTO(ano) : ""}${letra ? " " + letra : ""} · ${disc || ""}`.trim();
+  let vae = null;
+  const nome = () => vae || `${ano ? ANO_CURTO(ano) : ""}${letra ? " " + letra : ""} · ${disc || ""}`.trim();
   const discs = () => {
     const doAno = ano ? INDICE.find((a) => a.id === ano).disciplinas.map((x) => x.disciplina) : [];
     const minhas = p.disciplinas || [], lista = doAno.filter((x) => minhas.includes(x)), outras = doAno.filter((x) => !minhas.includes(x));
@@ -355,9 +363,14 @@ function dlgNovaTurma() {
   };
   discs();
   if ($("#t-esc", d)) $("#t-esc", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; escola = b.dataset.v; $$("#t-esc .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); };
-  $("#t-ano", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ano = b.dataset.v; disc = null; $$("#t-ano .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); discs(); };
-  $("#t-disc", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; disc = b.dataset.v; discs(); };
-  $("#t-letra", d).oninput = (e) => { letra = e.target.value.trim(); discs(); };
+  if ($("#t-vae", d)) $("#t-vae", d).onclick = (e) => {
+    const b = e.target.closest(".chip"); if (!b) return; vae = b.dataset.v; ano = "vae"; disc = "Apoio Educação Especial";
+    $$("#t-vae .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); $$("#t-ano .chip", d).forEach((c) => c.setAttribute("aria-pressed", false));
+    $("#t-disc", d).innerHTML = `<span class="sub">Turma VAE: junta alunos de vários anos.</span>`; $("#t-prev", d).textContent = "Vai aparecer como: " + vae;
+  };
+  $("#t-ano", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ano = b.dataset.v; disc = null; vae = null; if ($("#t-vae", d)) $$("#t-vae .chip", d).forEach((c) => c.setAttribute("aria-pressed", false)); $$("#t-ano .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); discs(); };
+  $("#t-disc", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b || vae) return; disc = b.dataset.v; discs(); };
+  $("#t-letra", d).oninput = (e) => { letra = e.target.value.trim(); if (!vae) discs(); };
   $("#t-cor", d).onclick = (e) => { const b = e.target.closest(".cor"); if (!b) return; cor = +b.dataset.v; $$("#t-cor .cor", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); };
   $("#f-turma", d).onsubmit = async (e) => {
     e.preventDefault(); const er = $("#t-erro", d);
@@ -394,7 +407,7 @@ async function vTurma(tid) {
     </div>
     <div class="cartao"><h2>Alunos (${alunos.length})</h2>
       ${alunos.length ? `<ul class="pessoas">${alunos.map((m) => `<li><span class="avatar" aria-hidden="true">${esc(m.nome[0] || "?")}</span><b>${esc(m.nome)}</b>${dono ? `<span class="acoes"><button class="btn" data-recusar="${m.id}">Tirar da turma</button></span>` : ""}</li>`).join("")}</ul>`
-        : `<p class="sub">Ainda não há alunos. Os alunos do ${esc(ANOS_TXT(t.ano))} desta escola veem a turma quando entram e pedem para entrar${dono ? "; aparecem aqui para aceitares" : ""}.</p>`}
+        : `<p class="sub">Ainda não há alunos. ${t.ano === "vae" ? "Convida-os por email (✉️ Convidar alunos) ou eles pedem para entrar: as turmas VAE aparecem a todos os alunos desta escola" : `Os alunos do ${esc(ANOS_TXT(t.ano))} desta escola veem a turma quando entram e pedem para entrar`}${dono ? "; aparecem aqui para aceitares" : ""}.</p>`}
     </div>
     ${dono ? `<div class="barra"><button class="btn perigo" id="b-apagar-t">Apagar turma</button></div>` : ""}
   </section>`;
@@ -404,7 +417,8 @@ async function vTurma(tid) {
     if (b.dataset.recusar) { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar"; b.classList.add("perigo"); return; } await Conta.remover(tid, b.dataset.recusar); vTurma(tid); }
   };
   $("#b-atribuir").onclick = () => {
-    const ai = INDICE.findIndex((a) => a.id === t.ano), di = ai >= 0 ? INDICE[ai].disciplinas.findIndex((d) => d.disciplina === t.disciplina) : -1;
+    const anoT = t.ano === "vae" && /multi/i.test(t.nome) ? "multi" : t.ano;
+    const ai = INDICE.findIndex((a) => a.id === anoT), di = ai >= 0 ? INDICE[ai].disciplinas.findIndex((d) => d.disciplina === t.disciplina) : -1;
     if (ai >= 0) Object.assign(ESTADO, { ai, di: Math.max(0, di), ti: 0 });
     try { sessionStorage.setItem("nee:turma-alvo", tid); } catch (x) {}
     location.hash = "professor"; avisar("Escolhe o tema e o perfil e carrega em «Dar à turma».");
@@ -731,7 +745,7 @@ async function vEditarPerfil() {
   const prof = p.papel === "prof";
   const anos = new Set(p.anos || []), discs = new Set(p.disciplinas || []), apoio = new Set(p.apoioAnos || []); let ee = !!p.ee, anoAluno = p.ano;
   const todas = [...new Set(INDICE.flatMap((a) => a.disciplinas.map((d) => d.disciplina)))].sort((a, b) => a.localeCompare(b, "pt"));
-  const chipsAnos = (id, set) => `<div class="chips grandes" id="${id}">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${set.has(a.id)}">${ANO_CURTO(a.id)}</button>`).join("")}</div>`;
+  const chipsAnos = (id, set, vae) => `<div class="chips grandes" id="${id}">${[...ANOS_ESC(), ...(vae ? [{ id: "vae" }] : [])].map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${set.has(a.id)}">${ANO_CURTO(a.id)}</button>`).join("")}</div>`;
   v.innerHTML = `<form class="cartao formulario largo" id="f-editar" novalidate>
     <a class="voltar" href="#conta">← A minha conta</a>
     <h1>Editar perfil</h1>
@@ -739,11 +753,11 @@ async function vEditarPerfil() {
     <span class="rotulo">Escola</span><div id="seletor"></div>
     ${prof ? `
       <label class="interruptor"><input type="checkbox" id="p-ee" ${ee ? "checked" : ""}> <span><b>Sou professor de Educação Especial</b><small>Tens acesso às turmas que apoias, mesmo que tenham sido criadas por outros professores.</small></span></label>
-      <div id="p-ee-anos" ${ee ? "" : "hidden"}><span class="rotulo">Que anos apoias? <small>(todas as turmas desses anos nas tuas escolas)</small></span>${chipsAnos("p-apoio", apoio)}</div>
+      <div id="p-ee-anos" ${ee ? "" : "hidden"}><span class="rotulo">Que anos apoias? <small>(todas as turmas desses anos nas tuas escolas)</small></span>${chipsAnos("p-apoio", apoio, true)}</div>
       <span class="rotulo">Que anos lecionas?</span>${chipsAnos("p-anos", anos)}
       <span class="rotulo">Que disciplinas?</span>
       <div class="chips" id="p-discs">${todas.map((d) => `<button type="button" class="chip disc" data-v="${esc(d)}" aria-pressed="${discs.has(d)}">${discVisual(d).ic} ${esc(d)}</button>`).join("")}</div>`
-    : `<span class="rotulo">Ano</span><div class="chips grandes" id="p-ano">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === anoAluno}">${ANO_CURTO(a.id)}</button>`).join("")}</div>`}
+    : `<span class="rotulo">Ano</span><div class="chips grandes" id="p-ano">${ANOS_ESC().map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === anoAluno}">${ANO_CURTO(a.id)}</button>`).join("")}</div>`}
     <p class="nota" id="p-aviso" hidden>Mudar de escola ou ativar a Educação Especial pode precisar de nova aprovação do administrador (exceto contas da escola).</p>
     <p class="erro" id="p-erro" hidden></p>
     <button class="btn principal grande" type="submit">Guardar</button></form>`;

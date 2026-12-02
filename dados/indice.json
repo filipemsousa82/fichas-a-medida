@@ -1808,5 +1808,123 @@
     ]
    }
   ]
+ },
+ {
+  "id": "multi",
+  "ano": "VAE · Multideficiência",
+  "disciplinas": [
+   {
+    "id": "vida_diaria",
+    "disciplina": "Autonomia e Vida Diária",
+    "temas": [
+     "Lavar as mãos",
+     "Lavar os dentes",
+     "Vestir o casaco",
+     "Lanchar sozinho(a)",
+     "Pôr a mesa",
+     "Atravessar a rua em segurança"
+    ],
+    "niveis": [
+     6
+    ]
+   },
+   {
+    "id": "culinaria",
+    "disciplina": "Culinária",
+    "temas": [
+     "Salada de fruta",
+     "Sumo de laranja natural",
+     "Bolachas de manteiga",
+     "Pão caseiro",
+     "Sanduíche para o lanche",
+     "Pipocas",
+     "Batido de banana",
+     "Gelatina de fruta",
+     "Bolo de caneca",
+     "Espetadas de fruta"
+    ],
+    "niveis": [
+     6
+    ]
+   },
+   {
+    "id": "dias_especiais",
+    "disciplina": "Dias Especiais e Celebrações",
+    "temas": [
+     "Dia Mundial da Música (1 de outubro)",
+     "Dia do Animal (4 de outubro)",
+     "Implantação da República (5 de outubro — feriado)",
+     "Dia Mundial da Alimentação (16 de outubro)",
+     "Pão por Deus e Todos os Santos (1 de novembro — feriado)",
+     "São Martinho e Magusto (11 de novembro)",
+     "Restauração da Independência (1 de dezembro — feriado)",
+     "Dia Internacional das Pessoas com Deficiência (3 de dezembro)",
+     "Natal (25 de dezembro — feriado)",
+     "Ano Novo (1 de janeiro — feriado)",
+     "Dia de Reis e Janeiras (6 de janeiro)",
+     "Carnaval (fevereiro ou março)",
+     "Dia da Amizade (14 de fevereiro)",
+     "Dia do Pai (19 de março)",
+     "Dia da Árvore e da Primavera (21 de março)",
+     "Páscoa (março ou abril)",
+     "25 de Abril — Dia da Liberdade (25 de abril — feriado)",
+     "Dia do Trabalhador (1 de maio — feriado)",
+     "Dia da Mãe (1.º domingo de maio)",
+     "Dia Mundial da Criança (1 de junho)",
+     "Dia Mundial do Ambiente (5 de junho)",
+     "Dia de Portugal, de Camões e das Comunidades (10 de junho — feriado)",
+     "Santos Populares (13, 24 e 29 de junho)"
+    ],
+    "niveis": [
+     6
+    ]
+   },
+   {
+    "id": "expressao_artistica",
+    "disciplina": "Expressão Artística",
+    "temas": [
+     "Pintura com as mãos",
+     "Colagem de texturas",
+     "Carimbos com legumes",
+     "Música com instrumentos",
+     "Dança e movimento",
+     "Teatro de fantoches",
+     "Modelar com plasticina"
+    ],
+    "niveis": [
+     6
+    ]
+   },
+   {
+    "id": "oficinas",
+    "disciplina": "Oficinas",
+    "temas": [
+     "Pulseiras de missangas",
+     "Postais feitos por nós",
+     "Papel reciclado",
+     "Sabonetes artesanais",
+     "Arrumar e limpar a sala",
+     "Ir às compras"
+    ],
+    "niveis": [
+     6
+    ]
+   },
+   {
+    "id": "projeto",
+    "disciplina": "Trabalhos de Projeto",
+    "temas": [
+     "A horta da escola",
+     "O meu livro de fotografias",
+     "Caixa dos sentidos",
+     "Mural da turma",
+     "A minha rotina em imagens",
+     "Reciclar na escola"
+    ],
+    "niveis": [
+     6
+    ]
+   }
+  ]
  }
 ]
