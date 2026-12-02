@@ -52,8 +52,16 @@ async function rotaNuvemInt(h) {
   navNuvem();
   const u = Conta.utilizador, p = Conta.perfil;
   if (h === "privacidade") return vPrivacidade();
-  if (!u) return vEntrada();
-  if (!p) return vBoasVindas();
+  if (!u) return vEntrada(h === "convite");
+  if (!p) {
+    const cs = await passo("convites", Conta.convitesParaMim()).catch(() => []);
+    return vBoasVindas(cs[0] || null);
+  }
+  if (!rotaNuvem.aplicados) {
+    rotaNuvem.aplicados = true;
+    const fs = await passo("convites", Conta.aplicarConvites()).catch(() => []);
+    if (fs.length) avisar(fs.join(" "));
+  }
   if (!p.agrupamento) return vCompletarEscola();
   marcarNav(h.split("-")[0]);
   if (h === "conta") return vConta();
@@ -73,8 +81,9 @@ async function rotaNuvemInt(h) {
 }
 
 // ---------- Entrada (sem sessão) ----------
-function vEntrada() {
+function vEntrada(convite) {
   $("#vista").innerHTML = `<section class="entrada">
+    ${convite ? `<div class="cartao destaque"><b>✉️ Recebeste um convite?</b><p class="sub">Escolhe «Sou professor» ou «Sou aluno» e entra com o MESMO email onde recebeste o convite.</p></div>` : ""}
     <div class="entrada-cab"><h1>Fichas adaptadas, turmas e trabalhos, num só sítio</h1>
       <p>Fichas ACS e ACNS do pré-escolar ao 9.º ano. O professor atribui, o aluno resolve no ecrã e o professor vê quem já fez.</p></div>
     <div class="portas grandes">
@@ -134,21 +143,27 @@ function seletorEscola(el, { multi, inicial }) {
 }
 
 // ---------- Primeiro login: perfil ----------
-async function vBoasVindas() {
+async function vBoasVindas(convite) {
   let papel = null; try { papel = sessionStorage.getItem("nee:papel"); } catch (e) {}
   const v = $("#vista"); v.innerHTML = `<p class="a-carregar">A preparar…</p>`;
   await carregarEscolas();
   let escola = null;
+  if (convite) {
+    papel = convite.papel;
+    if (convite.agrupamento) escola = { agrupamento: convite.agrupamento, escolas: convite.papel === "aluno" ? (convite.escola ? [convite.escola] : []) : convite.escolas || [] };
+  }
+  const faixaConvite = convite ? `<div class="cartao destaque"><b>✉️ Convite de ${esc(convite.porNome || "")}</b><p class="sub">${convite.papel === "prof" ? "A tua conta de professor fica aprovada ao guardar o perfil." : "Ao guardar o perfil entras logo na turma «" + esc(convite.turmaNome || "") + "»."}</p></div>` : "";
   const passo1 = () => {
-    v.innerHTML = `<section class="entrada"><div class="entrada-cab"><h1>Bem-vindo! Quem és?</h1><p>Escolhe uma vez. Depois não muda.</p></div>
+    v.innerHTML = `<section class="entrada">${caixaVerificacao()}<div class="entrada-cab"><h1>Bem-vindo! Quem és?</h1><p>Escolhe uma vez. Depois não muda.</p></div>
       <div class="portas grandes">
         <button class="porta" data-papel="prof"><span class="porta-ic" aria-hidden="true">🧑‍🏫</span><h2>Professor</h2></button>
         <button class="porta" data-papel="aluno"><span class="porta-ic" aria-hidden="true">🎒</span><h2>Aluno</h2></button>
       </div></section>`;
     $$(".porta[data-papel]").forEach((b) => (b.onclick = () => { papel = b.dataset.papel; passo2(); }));
+    ligarVerificacao();
   };
   const passo2 = () => {
-    v.innerHTML = `<form class="cartao formulario largo" id="f-esc" novalidate>
+    v.innerHTML = `<form class="cartao formulario largo" id="f-esc" novalidate>${faixaConvite}
       <span class="porta-ic" aria-hidden="true">🏫</span><h1>${papel === "aluno" ? "Qual é a tua escola?" : "Onde dás aulas?"}</h1>
       <div id="seletor"></div><p class="erro" id="e-erro" hidden></p>
       <div class="barra"><button type="button" class="btn" id="p-voltar">← Voltar</button><button class="btn principal grande" type="submit">Continuar</button></div></form>`;
@@ -164,14 +179,14 @@ async function vBoasVindas() {
   const passo3 = () => (papel === "aluno" ? fAluno() : fProf());
 
   const fAluno = () => {
-    let ano = null;
+    let ano = convite && convite.ano ? convite.ano : null;
     v.innerHTML = `<form class="cartao formulario" id="f-perfil" novalidate>
       <span class="porta-ic" aria-hidden="true">🎒</span><h1>Olá! Vamos começar.</h1>
       <p class="sub">🏫 ${esc(nomeEscola(escola.escolas[0]))}</p>
       <label for="p-nome">Como te chamas? <small>(primeiro e último nome; só os teus professores o veem)</small></label>
       <input id="p-nome" maxlength="40" autocomplete="name" value="${esc(Conta.utilizador.displayName || "")}" placeholder="Ex.: Rui Costa">
       <span class="rotulo">Em que ano andas?</span>
-      <div class="chips grandes" id="p-ano">${INDICE.map((a) => `<button type="button" class="chip" data-ano="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div>
+      <div class="chips grandes" id="p-ano">${INDICE.map((a) => `<button type="button" class="chip" data-ano="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
       <label class="consent"><input type="checkbox" id="p-consent"> <span>O meu encarregado de educação sabe e autoriza que eu use esta app. <a href="#privacidade" target="_blank">O que é guardado?</a></span></label>
       <p class="erro" id="p-erro" hidden></p>
       <div class="barra"><button type="button" class="btn" id="p-voltar">← Voltar</button><button class="btn principal grande" type="submit">Começar</button></div>
@@ -184,7 +199,11 @@ async function vBoasVindas() {
       if (nome.split(" ").length < 2) return erro("Escreve o teu primeiro e o teu último nome.");
       if (!ano) return erro("Escolhe o teu ano.");
       if (!$("#p-consent").checked) return erro("Pede ao teu encarregado de educação para autorizar e marca o quadrado.");
-      try { await Conta.criarPerfil({ papel: "aluno", nome, agrupamento: escola.agrupamento, escola: escola.escolas[0], ano, consentimento: true }); location.hash = "turmas"; rota(); } catch (x) { erro(Conta.msg(x)); }
+      try {
+        await Conta.criarPerfil({ papel: "aluno", nome, agrupamento: escola.agrupamento, escola: escola.escolas[0], ano, consentimento: true });
+        const fs = await Conta.aplicarConvites().catch(() => []); rotaNuvem.aplicados = true; if (fs.length) avisar(fs.join(" "));
+        location.hash = fs.length ? "trabalhos" : "turmas"; rota();
+      } catch (x) { erro(Conta.msg(x)); }
     };
   };
 
@@ -202,7 +221,7 @@ async function vBoasVindas() {
       <div class="chips grandes" id="p-anos">${INDICE.map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="false">${ANO_CURTO(a.id)}</button>`).join("")}</div>
       <span class="rotulo">Que disciplinas?</span>
       <div class="chips" id="p-discs">${todas.map((d) => `<button type="button" class="chip disc" data-v="${esc(d)}" aria-pressed="false">${discVisual(d).ic} ${esc(d)}</button>`).join("")}</div>
-      ${Conta.emailEscola() && escola.agrupamento === window.AGRUPAMENTO_ESCOLA ? "" : `<p class="nota">A tua conta de professor fica à espera de aprovação pelo administrador. Ele vê o pedido no painel da app.</p>`}
+      ${(Conta.emailEscola() && escola.agrupamento === window.AGRUPAMENTO_ESCOLA) || (convite && convite.papel === "prof") ? "" : `<p class="nota">A tua conta de professor fica à espera de aprovação pelo administrador. Ele vê o pedido no painel da app.</p>`}
       <p class="erro" id="p-erro" hidden></p>
       <div class="barra"><button type="button" class="btn" id="p-voltar">← Voltar</button><button class="btn principal grande" type="submit">Guardar</button></div>
     </form>`;
@@ -217,7 +236,8 @@ async function vBoasVindas() {
       if (!ee && !anos.size) return erro("Escolhe pelo menos um ano.");
       if (!ee && !discs.size) return erro("Escolhe pelo menos uma disciplina.");
       try {
-        await Conta.criarPerfil({ papel: "prof", nome, agrupamento: escola.agrupamento, escolas: escola.escolas, anos: [...anos], disciplinas: [...discs], ee, apoioAnos: ee ? [...apoio] : [] });
+        await Conta.criarPerfil({ papel: "prof", nome, agrupamento: escola.agrupamento, escolas: escola.escolas, anos: [...anos], disciplinas: [...discs], ee, apoioAnos: ee ? [...apoio] : [], convite: convite && convite.papel === "prof" ? convite.id : null });
+        if (convite) { await Conta.cancelarConvite(convite.id).catch(() => {}); rotaNuvem.aplicados = true; }
         location.hash = "turmas"; rota();
       } catch (x) { erro(Conta.msg(x)); }
     };
@@ -243,8 +263,9 @@ async function vCompletarEscola() {
 }
 
 function vProfPendente() {
+  setTimeout(ligarVerificacao, 0);
   $("#vista").innerHTML = `<section class="cartao formulario"><span class="porta-ic" aria-hidden="true">⏳</span><h1>Conta à espera de aprovação</h1>
-    <p>A tua conta de professor foi criada. O administrador vai vê-la no painel da app e aprová-la. Volta mais tarde.</p>
+    <p>A tua conta de professor foi criada. O administrador vai vê-la no painel da app e aprová-la. Volta mais tarde.</p>${caixaVerificacao()}
     <div class="barra"><a class="btn" href="#conta">A minha conta</a></div></section>`;
 }
 
@@ -317,6 +338,7 @@ function dlgNovaTurma() {
     ${p.escolas.length > 1 ? `<span class="rotulo">Escola</span><div class="chips" id="t-esc">${p.escolas.map((c) => `<button type="button" class="chip" data-v="${c}" aria-pressed="${c === escola}">${esc(curtoEscola(c))}</button>`).join("")}</div>` : `<p class="sub">🏫 ${esc(nomeEscola(escola))}</p>`}
     <span class="rotulo">Ano</span><div class="chips" id="t-ano">${INDICE.filter((a) => anosP.includes(a.id)).map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
     <span class="rotulo">Disciplina</span><div class="chips" id="t-disc"></div>
+    ${p.ee ? `<p class="nota">Para alunos que acompanhas fora de uma turma, cria uma turma de apoio: disciplina «Apoio Educação Especial» e convida-os por email.</p>` : ""}
     <label for="t-letra">Turma <small>(ex.: A, B)</small></label><input id="t-letra" maxlength="12" placeholder="A">
     <span class="rotulo">Cor</span><div class="cores" id="t-cor">${CORES_TURMA.map((h, i) => `<button type="button" class="cor" style="--h:${h}" data-v="${h}" aria-pressed="${i === 0}" aria-label="Cor ${i + 1}"></button>`).join("")}</div>
     <p class="sub" id="t-prev"></p><p class="erro" id="t-erro" hidden></p>
@@ -325,6 +347,7 @@ function dlgNovaTurma() {
   const discs = () => {
     const doAno = ano ? INDICE.find((a) => a.id === ano).disciplinas.map((x) => x.disciplina) : [];
     const minhas = p.disciplinas || [], lista = doAno.filter((x) => minhas.includes(x)), outras = doAno.filter((x) => !minhas.includes(x));
+    if (p.ee && ano) lista.unshift("Apoio Educação Especial");
     $("#t-disc", d).innerHTML = !ano ? `<span class="sub">Escolhe primeiro o ano.</span>` : [...lista, ...outras].map((x) => `<button type="button" class="chip${lista.includes(x) || !minhas.length ? "" : " fraco"}" data-v="${esc(x)}" aria-pressed="${x === disc}">${discVisual(x).ic} ${esc(x)}</button>`).join("");
     $("#t-prev", d).textContent = disc ? "Vai aparecer como: " + nome() : "";
   };
@@ -355,7 +378,8 @@ async function vTurma(tid) {
   v.innerHTML = `<section class="painel">
     <a class="voltar" href="#turmas">← As minhas turmas</a>
     <div class="faixa" style="--h:${t.cor}"><span class="ct-ic" aria-hidden="true">${dv.ic}</span><div><h1>${esc(t.nome)}</h1><p>${esc(nomeEscola(t.escola))} · ${esc(ANOS_TXT(t.ano))}${dono ? "" : " · Prof. " + esc(t.profNome || "") + " · estás como apoio (EE)"}</p></div>
-      <button class="btn principal grande" id="b-atribuir">📌 Dar um trabalho</button></div>
+      <span class="barra"><button class="btn grande" id="b-convidar">✉️ Convidar alunos</button><button class="btn principal grande" id="b-atribuir">📌 Dar um trabalho</button></span></div>
+    <div id="convites-turma"></div>
     ${dono && pedidos.length ? `<div class="cartao destaque"><h2>Pedidos para entrar (${pedidos.length})</h2><ul class="pessoas">${pedidos.map((m) =>
       `<li><span class="avatar" aria-hidden="true">${esc(m.nome[0] || "?")}</span><b>${esc(m.nome)}</b><span class="acoes"><button class="btn principal" data-aceitar="${m.id}">✓ Aceitar</button><button class="btn" data-recusar="${m.id}">Recusar</button></span></li>`).join("")}</ul></div>` : ""}
     <div class="cartao"><h2>Trabalhos (${ws.length})</h2>
@@ -383,6 +407,8 @@ async function vTurma(tid) {
     try { sessionStorage.setItem("nee:turma-alvo", tid); } catch (x) {}
     location.hash = "professor"; avisar("Escolhe o tema e o perfil e carrega em «Dar à turma».");
   };
+  $("#b-convidar").onclick = () => dlgConvidar({ papel: "aluno", turma: t, depois: () => listaConvites($("#convites-turma"), { turma: tid }, "aluno", t) });
+  listaConvites($("#convites-turma"), { turma: tid }, "aluno", t);
   if ($("#b-apagar-t")) $("#b-apagar-t").onclick = async (e) => {
     const b = e.target; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar: apagar turma"; return; }
     await Conta.apagarTurma(tid); avisar("Turma apagada."); location.hash = "turmas";
@@ -641,8 +667,13 @@ async function vAdmin() {
       <small class="sub">🏫 ${esc(nomeAgr(p.agrupamento))}: ${(p.escolas || []).map((c) => esc(curtoEscola(c))).join(", ")}</small>
       <small class="sub">${esc((p.disciplinas || []).join(", "))}${(p.anos || []).length ? " · " + esc(p.anos.map(ANO_CURTO).join(", ")) : ""}${p.ee && (p.apoioAnos || []).length ? " · apoio: " + esc(p.apoioAnos.map(ANO_CURTO).join(", ")) : ""}</small></span>
     <span class="acoes"><button class="btn principal" data-ok="${p.id}">Aprovar</button><button class="btn" data-nao="${p.id}">Recusar</button></span></li>`;
-  v.innerHTML = `<section class="painel estreito"><div class="painel-cab"><div><h1>Contas por aprovar</h1><p class="sub">Professores que entraram com um email fora de @${esc(window.DOMINIO_ESCOLA || "")} ou de outro agrupamento. Não são enviados emails: os pedidos aparecem só aqui.</p></div></div>
+  v.innerHTML = `<section class="painel estreito">
+    <div class="painel-cab"><div><h1>Convidar professores</h1><p class="sub">Quem entrar com o email convidado fica logo aprovado.</p></div><button class="btn principal" id="b-conv-prof">✉️ Convidar professores</button></div>
+    <div id="convites-prof"></div>
+    <div class="painel-cab"><div><h1>Contas por aprovar</h1><p class="sub">Professores que entraram com um email fora de @${esc(window.DOMINIO_ESCOLA || "")} ou de outro agrupamento. Não são enviados emails: os pedidos aparecem só aqui.</p></div></div>
     ${ps.length ? `<ul class="pessoas">${ps.map(linha).join("")}</ul>` : `<div class="vazio pequeno"><span class="porta-ic" aria-hidden="true">✅</span><p>Não há contas à espera.</p></div>`}</section>`;
+  $("#b-conv-prof").onclick = () => dlgConvidar({ papel: "prof", agrupamento: Conta.perfil.agrupamento, escolas: [], depois: () => listaConvites($("#convites-prof"), { papel: "prof" }, "prof") });
+  listaConvites($("#convites-prof"), { papel: "prof" }, "prof");
   v.onclick = async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.ok) { await Conta.aprovarProf(b.dataset.ok); avisar("Conta aprovada."); vAdmin(); }
@@ -738,4 +769,73 @@ async function vEditarPerfil() {
     try { await Conta.editarPerfil(campos); avisar("Perfil guardado."); location.hash = prof ? "turmas" : "trabalhos"; }
     catch (y) { if (y.code === "sem-perfil") return rota(); erro(Conta.msg(y)); }
   };
+}
+
+// ---------- Convites por email ----------
+const LINK_APP = () => location.origin + location.pathname + "#convite";
+function textoConvite(papel, de, turmaNome) {
+  return papel === "prof"
+    ? `Olá!\n\n${de} convidou-te para a app Fichas à Medida (fichas ACS e ACNS do pré-escolar ao 9.º ano, turmas e trabalhos).\n\n1. Abre: ${LINK_APP()}\n2. Carrega em «Sou professor» e entra com ESTE email (com o Google ou criando uma conta).\n3. A tua conta de professor fica logo aprovada.\n\nO convite é válido durante 30 dias.`
+    : `Olá!\n\nO(A) professor(a) ${de} convidou-te para a turma «${turmaNome}» na app Fichas à Medida.\n\n1. Abre: ${LINK_APP()}\n2. Carrega em «Sou aluno» e entra com ESTE email (com o Google ou criando uma conta).\n3. Ficas logo na turma e vês os trabalhos.\n\nSe tiveres menos de 13 anos, pede ao teu encarregado de educação para te ajudar.\nO convite é válido durante 30 dias.`;
+}
+const assuntoConvite = (papel) => (papel === "prof" ? "Convite: Fichas à Medida (professor)" : "Convite para a tua turma na app Fichas à Medida");
+const mailtoConvite = (emails, papel, texto) => `mailto:?bcc=${encodeURIComponent(emails.join(","))}&subject=${encodeURIComponent(assuntoConvite(papel))}&body=${encodeURIComponent(texto)}`;
+async function copiar(txt) { try { await navigator.clipboard.writeText(txt); avisar("Copiado. Cola no WhatsApp, Teams ou email."); } catch (e) { avisar("Não consegui copiar. Seleciona o texto e copia à mão."); } }
+const separarEmails = (s) => s.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+
+/** Diálogo para convidar: papel "aluno" (turma) ou "prof" (admin). */
+function dlgConvidar({ papel, turma, agrupamento, escolas, depois }) {
+  const texto = textoConvite(papel, Conta.perfil.nome, turma && turma.nome);
+  const d = dialogo(`<form class="dlg-in" id="f-conv" novalidate>
+    <div class="dlg-cab"><h2>${papel === "prof" ? "Convidar professores" : "Convidar alunos para " + esc(turma.nome)}</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
+    <label for="c-emails">Emails <small>(um por linha ou separados por vírgulas)</small></label>
+    <textarea id="c-emails" rows="4" placeholder="nome@exemplo.pt"></textarea>
+    <p class="dlg-sub">${papel === "prof" ? "Quem entrar com um destes emails fica logo aprovado como professor." : "Quem entrar com um destes emails fica logo aceite nesta turma."} O email só fica guardado até o convite ser aceite (no máximo 30 dias).</p>
+    <p class="erro" id="c-erro" hidden></p>
+    <button class="btn principal" type="submit">Criar convites</button></form>`);
+  $("#f-conv", d).onsubmit = async (e) => {
+    e.preventDefault(); const er = $("#c-erro", d), lista = separarEmails($("#c-emails", d).value);
+    if (!lista.length) { er.hidden = false; er.textContent = "Escreve pelo menos um email."; return; }
+    try {
+      const ok = await Conta.convidar({ papel, emails: lista, turma, agrupamento, escolas });
+      if (!ok.length) { er.hidden = false; er.textContent = "Nenhum email válido."; return; }
+      d.innerHTML = `<div class="dlg-in"><div class="dlg-cab"><h2>Convites criados (${ok.length})</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
+        <p class="dlg-sub">Agora envia a mensagem. Abre o teu programa de email com os endereços em «Bcc», para ninguém ver os emails dos outros.</p>
+        <a class="btn principal" href="${mailtoConvite(ok, papel, texto)}">✉️ Abrir o meu email</a>
+        <button type="button" class="btn" id="c-copiar">📋 Copiar a mensagem</button>
+        <pre class="msg-convite">${esc(texto)}</pre>
+        <p class="sub pequeno">Enviado para: ${ok.map(esc).join(", ")}</p></div>`;
+      $(".fechar", d).onclick = () => { d.close(); if (depois) depois(); };
+      $("#c-copiar", d).onclick = () => copiar(texto);
+    } catch (x) { er.hidden = false; er.textContent = Conta.msg(x); }
+  };
+}
+
+/** Lista de convites pendentes de quem convidou (com reenviar e cancelar). */
+async function listaConvites(el, filtro, papel, turma) {
+  let cs = [];
+  try { cs = await Conta.meusConvites(filtro); } catch (e) { el.innerHTML = ""; return; }
+  if (!cs.length) { el.innerHTML = ""; return; }
+  const texto = textoConvite(papel, Conta.perfil.nome, turma && turma.nome);
+  el.innerHTML = `<div class="cartao"><h2>Convites por aceitar (${cs.length})</h2><ul class="pessoas">${cs.map((c) =>
+    `<li><span class="avatar" aria-hidden="true">✉️</span><span class="t-info"><b>${esc(c.email)}</b><small class="sub">caduca a ${esc(c.expira.toDate().toLocaleDateString("pt-PT"))}</small></span>
+      <span class="acoes"><a class="btn" href="${mailtoConvite([c.email], papel, texto)}">Reenviar</a><button class="btn" data-cancelar="${c.id}">Cancelar</button></span></li>`).join("")}</ul></div>`;
+  el.onclick = async (e) => {
+    const b = e.target.closest("[data-cancelar]"); if (!b) return;
+    if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar"; b.classList.add("perigo"); return; }
+    await Conta.cancelarConvite(b.dataset.cancelar); avisar("Convite cancelado."); listaConvites(el, filtro, papel, turma);
+  };
+}
+
+/** Caixa para quem entrou com email e palavra-passe ainda não confirmados (sem isso os convites não se aplicam). */
+function caixaVerificacao() {
+  const u = Conta.utilizador;
+  if (!u || Conta.emailVerificado() || !u.email) return "";
+  return `<div class="cartao destaque" id="verif"><b>Recebeste um convite por email?</b>
+    <p class="sub">Confirma primeiro o teu email (${esc(u.email)}). Assim o convite é aplicado sozinho.</p>
+    <div class="barra"><button type="button" class="btn" id="v-enviar">Enviar email de confirmação</button><button type="button" class="btn principal" id="v-ja">Já confirmei</button></div></div>`;
+}
+function ligarVerificacao() {
+  if ($("#v-enviar")) $("#v-enviar").onclick = async () => { try { await Conta.enviarVerificacao(); avisar("Enviado. Abre o teu email e carrega no link."); } catch (e) { avisar(Conta.msg(e)); } };
+  if ($("#v-ja")) $("#v-ja").onclick = async () => { const ok = await Conta.verificarDeNovo().catch(() => false); if (ok) { avisar("Email confirmado."); rota(); } else avisar("Ainda não está confirmado. Abre o link que recebeste por email."); };
 }

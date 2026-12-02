@@ -393,3 +393,6 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 .bloco-lista .t-info { display: inline-grid; min-width: 0; max-width: 100%; }
 .bloco-lista .acoes { display: inline-flex; float: right; }
 @media print { .bloco-barra { display: none !important; } }
+
+.msg-convite { white-space: pre-wrap; background: var(--fundo); border-radius: 10px; padding: 10px 12px; font-family: var(--f-texto); font-size: .88rem; max-height: 200px; overflow: auto; margin: 0; }
+.dlg textarea { padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); width: 100%; resize: vertical; }

@@ -35,6 +35,31 @@ service cloud.firestore {
         && agr == '170690';
     }
 
+    // convite válido para quem está a entrar: mesmo email (verificado) e dentro do prazo
+    function convite(cid) { return get(/databases/$(database)/documents/convites/$(cid)).data; }
+    function conviteValido(cid) {
+      return cid is string
+        && exists(/databases/$(database)/documents/convites/$(cid))
+        && request.auth.token.email_verified == true
+        && convite(cid).email == request.auth.token.email.lower()
+        && request.time < convite(cid).expira;
+    }
+
+    // Convites por email: o admin convida professores; professores (e EE das turmas que apoiam) convidam alunos para uma turma.
+    // O email do convidado só fica aqui até o convite ser aceite ou cancelado (máximo 30 dias).
+    match /convites/{cid} {
+      allow get: if entrou() && (resource == null || resource.data.por == eu()
+        || resource.data.email == request.auth.token.email.lower());
+      allow list: if entrou() && (resource.data.por == eu()
+        || (request.auth.token.email_verified == true && resource.data.email == request.auth.token.email.lower()));
+      allow create: if entrou() && request.resource.data.por == eu()
+        && request.resource.data.email is string && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.expira is timestamp && request.resource.data.expira < request.time + duration.value(31, 'd')
+        && ((request.resource.data.papel == 'prof' && eAdmin())
+          || (request.resource.data.papel == 'aluno' && eProf() && profDaTurma(request.resource.data.turma)));
+      allow delete: if entrou() && (resource.data.por == eu() || resource.data.email == request.auth.token.email.lower());
+    }
+
     match /admins/{uid} {
       allow get: if entrou() && uid == eu();
     }
@@ -52,8 +77,9 @@ service cloud.firestore {
           || (request.resource.data.papel == 'prof'
             && request.resource.data.escolas is list && request.resource.data.escolas.size() > 0
             && request.resource.data.apoioAnos is list && request.resource.data.apoioTurmas is list
-            && request.resource.data.profOk == autoAprovado(request.resource.data.agrupamento)
-            && request.resource.data.keys().hasOnly(['papel', 'nome', 'agrupamento', 'escolas', 'anos', 'disciplinas', 'ee', 'apoioAnos', 'apoioTurmas', 'email', 'profOk', 'criado']))
+            && (request.resource.data.profOk == autoAprovado(request.resource.data.agrupamento)
+              || (request.resource.data.profOk == true && conviteValido(request.resource.data.convite) && convite(request.resource.data.convite).papel == 'prof'))
+            && request.resource.data.keys().hasOnly(['papel', 'nome', 'agrupamento', 'escolas', 'anos', 'disciplinas', 'ee', 'apoioAnos', 'apoioTurmas', 'email', 'profOk', 'convite', 'criado']))
         );
       allow update: if entrou() && (
           (uid == eu()
@@ -65,6 +91,11 @@ service cloud.firestore {
               || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['agrupamento', 'escolas', 'ee', 'profOk'])
             ))
           || (eAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profOk']))
+          // professor por aprovar que recebeu um convite
+          || (uid == eu() && resource.data.papel == 'prof'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profOk', 'convite'])
+            && request.resource.data.profOk == true
+            && conviteValido(request.resource.data.convite) && convite(request.resource.data.convite).papel == 'prof')
         );
       allow delete: if entrou() && (uid == eu() || eAdmin());
 
@@ -83,10 +114,16 @@ service cloud.firestore {
       match /membros/{uid} {
         allow get: if entrou() && (uid == eu() || profDaTurma(tid));
         allow list: if profDaTurma(tid);
-        allow create: if eAluno() && uid == eu()
-          && turmaDe(tid).escola == perfil().escola
-          && request.resource.data.estado == 'pedido'
-          && request.resource.data.keys().hasOnly(['nome', 'estado', 'criado']);
+        allow create: if eAluno() && uid == eu() && (
+          (turmaDe(tid).escola == perfil().escola
+            && request.resource.data.estado == 'pedido'
+            && request.resource.data.keys().hasOnly(['nome', 'estado', 'criado']))
+          // aluno convidado por email entra já aceite
+          || (request.resource.data.estado == 'aceite'
+            && conviteValido(request.resource.data.convite)
+            && convite(request.resource.data.convite).papel == 'aluno'
+            && convite(request.resource.data.convite).turma == tid
+            && request.resource.data.keys().hasOnly(['nome', 'estado', 'convite', 'criado'])));
         allow update: if entrou() && turmaDe(tid).prof == eu()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
           && request.resource.data.estado == 'aceite';

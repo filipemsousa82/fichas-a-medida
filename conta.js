@@ -87,6 +87,7 @@ const Conta = (() => {
     if (dados.papel === "aluno") Object.assign(base, { escola: dados.escola, ano: dados.ano, consentimento: dados.consentimento });
     else Object.assign(base, { escolas: dados.escolas, anos: dados.anos, disciplinas: dados.disciplinas, ee: !!dados.ee, apoioAnos: dados.apoioAnos || [], apoioTurmas: [],
       email: utilizador.email || "", profOk: autoAprovado(dados.agrupamento) });
+    if (dados.papel === "prof" && dados.convite && !base.profOk) { base.profOk = true; base.convite = dados.convite; }
     await db.collection("users").doc(utilizador.uid).set(base);
     await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
   }
@@ -200,6 +201,54 @@ const Conta = (() => {
   async function temProjetoPublicado(w) { const s = await db.collection("galeria").doc(idGaleria(w, utilizador.uid)).get(); return s.exists; }
   async function comentar(eid, comentario) { return db.collection("entregas").doc(eid).update({ comentario, visto: true }); }
 
+  // ---- Convites por email (sem servidor: o email sai do programa de email de quem convida) ----
+  const DIA = 86400000;
+  const meuEmail = () => ((utilizador && utilizador.email) || "").toLowerCase();
+  const emailVerificado = () => !!(utilizador && utilizador.emailVerified);
+  async function convidar(dados) {
+    const emails = [...new Set(dados.emails.map((e) => e.trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+    const base = { papel: dados.papel, por: utilizador.uid, porNome: perfil.nome, criado: FV.serverTimestamp(), expira: firebase.firestore.Timestamp.fromMillis(Date.now() + 30 * DIA) };
+    if (dados.papel === "prof") Object.assign(base, { agrupamento: dados.agrupamento || null, escolas: dados.escolas || [] });
+    else Object.assign(base, { turma: dados.turma.id, turmaNome: dados.turma.nome, escola: dados.turma.escola || null, agrupamento: dados.turma.agrupamento || null, ano: dados.turma.ano });
+    for (const email of emails) await db.collection("convites").add({ ...base, email });
+    return emails;
+  }
+  async function meusConvites(filtro) {
+    const s = await db.collection("convites").where("por", "==", utilizador.uid).get();
+    return docs(s).filter((c) => (!filtro || Object.entries(filtro).every(([k, v]) => c[k] === v)) && c.expira && c.expira.toMillis() > Date.now());
+  }
+  async function cancelarConvite(id) { return db.collection("convites").doc(id).delete(); }
+  async function convitesParaMim() {
+    if (!utilizador || !utilizador.email || !emailVerificado()) return [];
+    const s = await db.collection("convites").where("email", "==", meuEmail()).get();
+    return docs(s).filter((c) => c.expira && c.expira.toMillis() > Date.now());
+  }
+  /** Aplica os convites de quem já tem perfil. Devolve frases para mostrar. */
+  async function aplicarConvites() {
+    if (!perfil) return [];
+    const cs = await convitesParaMim(), feitos = [];
+    for (const c of cs) {
+      try {
+        if (c.papel === "aluno" && perfil.papel === "aluno") {
+          const ref = membros(c.turma).doc(utilizador.uid), ex = await ref.get();
+          if (!ex.exists || ex.data().estado !== "aceite") {
+            if (ex.exists) await ref.delete();
+            await ref.set({ nome: perfil.nome, estado: "aceite", convite: c.id, criado: FV.serverTimestamp() });
+          }
+          feitos.push(`Entraste na turma ${c.turmaNome}.`);
+        } else if (c.papel === "prof" && perfil.papel === "prof" && !perfil.profOk) {
+          await db.collection("users").doc(utilizador.uid).update({ profOk: true, convite: c.id });
+          feitos.push("A tua conta de professor foi aprovada pelo convite.");
+        }
+        await db.collection("convites").doc(c.id).delete();
+      } catch (e) { console.warn("convite", c.id, e); }
+    }
+    if (feitos.length) await carregarPerfil();
+    return feitos;
+  }
+  async function enviarVerificacao() { await utilizador.sendEmailVerification(); }
+  async function verificarDeNovo() { await utilizador.reload(); utilizador = auth.currentUser; await utilizador.getIdToken(true); return utilizador.emailVerified; }
+
   // ---- Admin ----
   async function profsPorAprovar() { return docs(await db.collection("users").where("papel", "==", "prof").where("profOk", "==", false).get()); }
   async function aprovarProf(uid) { return db.collection("users").doc(uid).update({ profOk: true }); }
@@ -231,6 +280,7 @@ const Conta = (() => {
     atribuir, trabalhosDaTurma, trabalho, apagarTrabalho, meusTrabalhos,
     entrega, entregasDoTrabalho, respostas, guardarResposta, entregar, reabrir, comentar, publicarProjeto, projetosDosColegas, temProjetoPublicado,
     profsPorAprovar, aprovarProf, recusarProf, todosProfs, apagarConta,
+    convidar, meusConvites, cancelarConvite, convitesParaMim, aplicarConvites, enviarVerificacao, verificarDeNovo, emailVerificado, meuEmail,
   };
 })();
 
