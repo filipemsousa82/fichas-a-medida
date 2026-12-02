@@ -57,6 +57,8 @@ async function rotaNuvemInt(h) {
     const cs = await passo("convites", Conta.convitesParaMim()).catch(() => []);
     return vBoasVindas(cs[0] || null);
   }
+  if (p.papel === "prof") await passo("lista de escolas", definirCab());
+  else window.CAB_ESCOLA = "";
   if (!rotaNuvem.aplicados) {
     rotaNuvem.aplicados = true;
     const fs = await passo("convites", Conta.aplicarConvites()).catch(() => []);
@@ -838,4 +840,22 @@ function caixaVerificacao() {
 function ligarVerificacao() {
   if ($("#v-enviar")) $("#v-enviar").onclick = async () => { try { await Conta.enviarVerificacao(); avisar("Enviado. Abre o teu email e carrega no link."); } catch (e) { avisar(Conta.msg(e)); } };
   if ($("#v-ja")) $("#v-ja").onclick = async () => { const ok = await Conta.verificarDeNovo().catch(() => false); if (ok) { avisar("Email confirmado."); rota(); } else avisar("Ainda não está confirmado. Abre o link que recebeste por email."); };
+}
+
+// ---------- Escola no cabeçalho das fichas (professor) ----------
+function textoCab(cod, agr) {
+  const e = ESC_POR_COD[cod]; if (!e) return "";
+  return e.u.na ? e.n : `${e.u.n} · ${e.n}`;
+}
+async function definirCab() {
+  const p = Conta.perfil; if (!p || p.papel !== "prof" || !(p.escolas || []).length) { window.CAB_ESCOLA = ""; return; }
+  await carregarEscolas();
+  let c = ler("nee:cab-escola", null); if (!p.escolas.includes(c)) c = p.escolas[0];
+  window.CAB_ESCOLA = textoCab(c, p.agrupamento);
+}
+function escolherCab(c) { guardar("nee:cab-escola", c); window.CAB_ESCOLA = textoCab(c, Conta.perfil.agrupamento); }
+function seletorCabHtml() {
+  const p = Conta.perfil; if (!Conta.ativo() || !p || p.papel !== "prof" || (p.escolas || []).length < 2) return "";
+  let c = ler("nee:cab-escola", null); if (!p.escolas.includes(c)) c = p.escolas[0];
+  return `<label class="cab-sel">🏫 Escola no cabeçalho das fichas: <select id="cab-esc">${p.escolas.map((e) => `<option value="${e}" ${e === c ? "selected" : ""}>${esc(curtoEscola(e))}</option>`).join("")}</select></label>`;
 }

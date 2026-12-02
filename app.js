@@ -151,7 +151,7 @@ function montarFichas(d, ti, perfil) {
   const palavra = atividade ? "Atividade" : "Ficha";
   const fs = (d.letra_grande ? FS.grande : FS.normal)[nivel];
   return fichasDoTema(t, nivel).map(([titulo, objetivo, blocos], i) => {
-    let h = `<p class="cab-escola"><b>Agrupamento de Escolas de Alapraia</b> | ${d.ano} | ${d.disciplina} | <b>${perfil.nome}</b></p>` +
+    let h = `<p class="cab-escola"><b>${esc(cabEscola())}</b> | ${d.ano} | ${d.disciplina} | <b>${perfil.nome}</b></p>` +
       `<p>Nome: <span class="campo"></span> &nbsp; Data: <span class="campo curto"></span></p>` +
       `<h1>${t.tema}</h1><h2>${palavra} ${i + 1} de 5 — ${titulo}</h2>` +
       `<p>🎯 <b>Objetivo:</b> ${objetivo}</p>` +
@@ -168,6 +168,10 @@ function montarFichas(d, ti, perfil) {
     return { titulo, html: h, fs };
   });
 }
+/** Escola no cabeçalho das fichas: a do professor com sessão iniciada (escolhida, se tiver várias); sem sessão, a de origem. */
+function cabEscola() { return window.CAB_ESCOLA || "Agrupamento de Escolas de Alapraia"; }
+/** Troca o cabeçalho de fichas guardadas (adaptações) pela escola atual. */
+function comCab(html) { return window.CAB_ESCOLA ? html.replace(/(<p class="cab-escola"><b>)[^<]*(<\/b>)/, `$1${esc(window.CAB_ESCOLA)}$2`) : html; }
 function folhaHtml(f, extra = "") { return `<article class="folha${extra}" style="--fs:${f.fs}pt">${f.html}</article>`; }
 
 // ---------- Interatividade (Modo Aluno) ----------
@@ -382,6 +386,7 @@ async function vistaProfessor() {
         <button class="btn" id="b-bloco5">➕ As 5 ao bloco</button>
         <button class="btn principal" id="b-tarefa">${Conta.ativo() ? "📌 Dar à turma" : "🔢 Dar ao aluno"}</button>
       </div>
+      ${typeof seletorCabHtml === "function" ? seletorCabHtml() : ""}
       <p class="estado-edicao" id="estado-edicao"></p>
       <div class="painel-tarefa" id="painel-tarefa" hidden>
         <h2 id="tarefa-tit">Código para o aluno</h2>
@@ -407,7 +412,7 @@ async function vistaProfessor() {
   catch (e) { $("#moldura").innerHTML = `<p class="erro">${esc(e.message)}. Verifica a ligação à internet e tenta outra vez.</p>`; return; }
   if (minha !== geracaoProf) return;
   const fichas = montarFichas(d, ESTADO.ti, perfil);
-  const html = (n) => (ed[n] ? limparHtml(ed[n]) : fichas[n].html);
+  const html = (n) => comCab(ed[n] ? limparHtml(ed[n]) : fichas[n].html);
   const naConta = () => !!Conta.utilizador;
   const estado = () => {
     const n = Object.keys(ed).length;
@@ -438,6 +443,7 @@ async function vistaProfessor() {
     } else f.oninput = null;
   };
   seps.onclick = (e) => { const b = e.target.closest(".separador"); if (b) { fichaAtual = +b.dataset.f; mostrar(); } };
+  if ($("#cab-esc")) $("#cab-esc").onchange = (e) => { escolherCab(e.target.value); fichas.splice(0, 5, ...montarFichas(d, ESTADO.ti, perfil)); mostrar(); avisar("As fichas passam a mostrar esta escola."); };
   $("#b-adaptar").onclick = () => {
     const on = $("#b-adaptar").getAttribute("aria-pressed") !== "true"; ligarEdicao(on);
     if (!on) avisar(naConta() ? "Adaptação guardada na tua conta." : "Adaptação guardada neste computador.");
@@ -540,7 +546,7 @@ async function blocoFichas() {
     const ano = INDICE[k.ai], dI = ano.disciplinas[k.di], perfil = PERFIS[k.pi];
     const d = await carregarDisc(ano.id, dI.id), fs = montarFichas(d, k.ti, perfil), f = fs[it.n];
     let ed = {}; try { ed = await Conta.lerEdicoes(it.c); } catch (e) {}
-    out.push({ ...it, titulo: `${dI.temas[k.ti]} — ${f.titulo}`, sub: `${ano.ano} · ${dI.disciplina} · ${perfil.grupo} ${perfil.nome}`, fs: f.fs, html: ed[it.n] ? limparHtml(ed[it.n]) : f.html });
+    out.push({ ...it, titulo: `${dI.temas[k.ti]} — ${f.titulo}`, sub: `${ano.ano} · ${dI.disciplina} · ${perfil.grupo} ${perfil.nome}`, fs: f.fs, html: comCab(ed[it.n] ? limparHtml(ed[it.n]) : f.html) });
   }
   return out;
 }

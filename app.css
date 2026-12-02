@@ -396,3 +396,5 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 
 .msg-convite { white-space: pre-wrap; background: var(--fundo); border-radius: 10px; padding: 10px 12px; font-family: var(--f-texto); font-size: .88rem; max-height: 200px; overflow: auto; margin: 0; }
 .dlg textarea { padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); width: 100%; resize: vertical; }
+.cab-sel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .92rem; color: var(--suave); }
+.cab-sel select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--linha); background: var(--superficie); max-width: 100%; }
