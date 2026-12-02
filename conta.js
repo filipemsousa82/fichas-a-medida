@@ -59,6 +59,8 @@ const Conta = (() => {
     "auth/operation-not-allowed": "Este tipo de login ainda não está ativo.",
     "auth/requires-recent-login": "Por segurança, sai e volta a entrar antes de apagar a conta.",
     "permission-denied": "Não tens permissão para isto.",
+    "not-found": "Este registo já não existe. Recarrega a página.",
+    "sem-perfil": "O teu perfil já não existe. Vais criá-lo de novo.",
   };
   const msg = (e) => ERROS[e && e.code] || (e && e.message && !/^Firebase|internal/i.test(e.message) ? e.message : "Não foi possível. Tenta outra vez.");
 
@@ -88,6 +90,8 @@ const Conta = (() => {
     await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
   }
   async function editarPerfil(campos) {
+    await carregarPerfil();
+    if (!perfil) { const e = new Error("O teu perfil já não existe. Vais criá-lo de novo."); e.code = "sem-perfil"; throw e; }
     if (perfil.papel === "prof" && ["agrupamento", "escolas", "ee"].some((k) => k in campos)) { const ok = autoAprovado(campos.agrupamento || perfil.agrupamento); if (ok !== perfil.profOk) campos.profOk = ok; }
     await db.collection("users").doc(utilizador.uid).update(campos); await carregarPerfil(); ouvintes.forEach((f) => f(utilizador));
   }
@@ -220,7 +224,7 @@ const Conta = (() => {
   return {
     ativo, iniciar, google, apple, criarConta, entrarEmail, recuperar, sair, msg, emailEscola,
     get utilizador() { return utilizador; }, get perfil() { return perfil; }, get admin() { return admin; },
-    aoMudar: (f) => ouvintes.push(f), criarPerfil, editarPerfil,
+    aoMudar: (f) => ouvintes.push(f), criarPerfil, editarPerfil, recarregarPerfil: () => (utilizador ? carregarPerfil() : Promise.resolve()),
     lerEdicoes, guardarEdicao, minhasFichas,
     criarTurma, minhasTurmas, turmasDaEscola, turmasApoiadas, turmasDasMinhasEscolas, podeVerTurma, turma, apagarTurma, listarMembros, pedirEntrada, meuEstado, aceitar, remover, minhasInscricoes,
     atribuir, trabalhosDaTurma, trabalho, apagarTrabalho, meusTrabalhos,

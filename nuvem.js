@@ -34,6 +34,7 @@ async function rotaNuvem(h) {
   try { return await rotaNuvemInt(h); }
   catch (e) {
     console.error(e);
+    if (e && e.code === "sem-perfil") { location.hash = ""; return rotaNuvemInt(""); }
     $("#vista").innerHTML = `<section class="cartao formulario"><span class="porta-ic" aria-hidden="true">⚠️</span><h1>Não foi possível abrir esta página</h1>
       <p>${esc(Conta.msg(e))}</p><p class="sub">Detalhe técnico: ${esc((e && (e.code || e.message)) || String(e))}</p>
       <div class="barra"><button class="btn principal" onclick="location.reload()">Tentar outra vez</button><a class="btn" href="#conta">A minha conta</a></div></section>`;
@@ -41,6 +42,7 @@ async function rotaNuvem(h) {
 }
 async function rotaNuvemInt(h) {
   await Conta.iniciar();
+  await Conta.recarregarPerfil(); // o perfil pode ter sido apagado ou mudado noutro lado
   navNuvem();
   const u = Conta.utilizador, p = Conta.perfil;
   if (h === "privacidade") return vPrivacidade();
@@ -230,7 +232,7 @@ async function vCompletarEscola() {
     e.preventDefault(); const x = s.valor(), er = $("#e-erro");
     if (!x.agrupamento || !x.escolas.length) { er.hidden = false; er.textContent = "Escolhe o agrupamento e a escola."; return; }
     try { await Conta.editarPerfil(p.papel === "prof" ? { agrupamento: x.agrupamento, escolas: x.escolas } : { agrupamento: x.agrupamento, escola: x.escolas[0] }); rota(); }
-    catch (y) { er.hidden = false; er.textContent = Conta.msg(y); }
+    catch (y) { if (y.code === "sem-perfil") return rota(); er.hidden = false; er.textContent = Conta.msg(y); }
   };
 }
 
@@ -270,6 +272,7 @@ async function vTurmas() {
 }
 
 async function dlgApoio() {
+  await Conta.recarregarPerfil(); if (!Conta.perfil) return rota();
   const p = Conta.perfil, anos = new Set(p.apoioAnos || []), turmas = new Set(p.apoioTurmas || []);
   const todas = await Conta.turmasDasMinhasEscolas();
   const porAno = {}; todas.forEach((t) => (porAno[t.ano] = porAno[t.ano] || []).push(t));
@@ -288,7 +291,7 @@ async function dlgApoio() {
   $("#f-apoio", d).onsubmit = async (e) => {
     e.preventDefault();
     try { await Conta.editarPerfil({ apoioAnos: [...anos], apoioTurmas: [...turmas] }); d.close(); avisar("Guardado."); vTurmas(); }
-    catch (x) { const er = $("#ap-erro", d); er.hidden = false; er.textContent = Conta.msg(x); }
+    catch (x) { if (x.code === "sem-perfil") { d.close(); return rota(); } const er = $("#ap-erro", d); er.hidden = false; er.textContent = Conta.msg(x); }
   };
 }
 
@@ -723,6 +726,6 @@ async function vEditarPerfil() {
       if (anoAluno) campos.ano = anoAluno;
     }
     try { await Conta.editarPerfil(campos); avisar("Perfil guardado."); location.hash = prof ? "turmas" : "trabalhos"; }
-    catch (y) { erro(Conta.msg(y)); }
+    catch (y) { if (y.code === "sem-perfil") return rota(); erro(Conta.msg(y)); }
   };
 }
