@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fichas à Medida</title>
+<meta name="description" content="Fichas ACS e ACNS do pré-escolar ao 9.º ano, para imprimir ou resolver no ecrã.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="#inicio" aria-label="Fichas à Medida, início">
+      <span class="marca-sinal" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="20" height="26" rx="3" fill="var(--acento)"/><path d="M10 11h10M10 16h10M10 21h6" stroke="var(--sobre-acento)" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="24" r="5" fill="var(--marca2)"/></svg>
+      </span>
+      <span>Fichas à Medida</span>
+    </a>
+    <nav class="modos" aria-label="Modo">
+      <a href="#professor" id="tab-professor">Professor</a>
+      <a href="#aluno" id="tab-aluno">Aluno</a>
+    </nav>
+  </div>
+</header>
+
+<main id="vista" class="vista" tabindex="-1">
+  <p class="a-carregar">A carregar as fichas…</p>
+</main>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+<div id="imprimir" class="imprimir" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

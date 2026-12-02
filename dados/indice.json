@@ -1,0 +1,1812 @@
+[
+ {
+  "id": "pre",
+  "ano": "Pré-escolar",
+  "disciplinas": [
+   {
+    "id": "conhecimento_do_mundo",
+    "disciplina": "Conhecimento do Mundo",
+    "temas": [
+     "O meu corpo",
+     "Os animais",
+     "O tempo e as estações",
+     "A minha família e a comunidade",
+     "Água, ar e luz: experiências"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_artistica",
+    "disciplina": "Educação Artística",
+    "temas": [
+     "Artes visuais: pintar e modelar",
+     "Música: cantar e tocar",
+     "Jogo dramático: faz de conta",
+     "Dança: mexer o corpo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Andar, correr e saltar",
+     "Bolas, arcos e balões",
+     "Jogos com regras"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "formacao_pessoal_social",
+    "disciplina": "Formação Pessoal e Social",
+    "temas": [
+     "Eu sou eu",
+     "Brincar juntos e partilhar",
+     "As minhas emoções",
+     "Cuidar de mim"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "linguagem_oral_escrita",
+    "disciplina": "Linguagem Oral e Abordagem à Escrita",
+    "temas": [
+     "Ouvir e contar histórias",
+     "Rimas, sons e canções",
+     "Letras e o meu nome",
+     "Para que serve a escrita"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Contar até 10",
+     "Formas e cores",
+     "Grande, pequeno e padrões",
+     "Medir e organizar"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "1",
+  "ano": "1.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Regras, amigos e emoções",
+     "Higiene e alimentação saudável",
+     "Cuidar dos animais e das plantas",
+     "Atravessar a rua em segurança",
+     "Somos todos diferentes: interculturalidade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_artistica",
+    "disciplina": "Educação Artística",
+    "temas": [
+     "Rabiscar, pintar e colar",
+     "Sons do corpo e canções",
+     "Faz de conta: fantoches e personagens",
+     "Mexer ao som da música",
+     "Conhecer obras de arte e artistas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Brincar com o corpo",
+     "Bolas, arcos e cordas",
+     "Jogos tradicionais e de roda",
+     "Rolar, trepar e imitar animais",
+     "Percursos na natureza",
+     "Na água: natação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "estudo_do_meio",
+    "disciplina": "Estudo do Meio",
+    "temas": [
+     "Eu e o meu corpo",
+     "A minha família e a minha casa",
+     "A minha escola",
+     "Os animais e as plantas",
+     "O tempo que faz e o Sol",
+     "Onde vivo: mapas e caminhos",
+     "Materiais e objetos",
+     "A comunidade: profissões e símbolos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Contar até 100",
+     "Juntar e tirar",
+     "Formas e posições",
+     "Medir e comparar",
+     "Padrões e sequências",
+     "Dados: tabelas e gráficos",
+     "O tempo: dias, semanas e horas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Sons e letras",
+     "Ler palavras e frases",
+     "Histórias e rimas",
+     "Ouvir e falar",
+     "Escrever frases e pequenos textos",
+     "O alfabeto, sílabas e palavras"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2",
+  "ano": "2.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Eu e os outros",
+     "Regras e segurança",
+     "Cuidar do planeta",
+     "Rapazes e raparigas: igualdade",
+     "Dinheiro: poupar e escolher"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_artistica",
+    "disciplina": "Educação Artística",
+    "temas": [
+     "Desenhar, pintar e modelar",
+     "Cantar e tocar",
+     "Faz de conta e dança",
+     "Conhecer obras de arte e artistas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Mexer o corpo",
+     "Brincar com bolas e arcos",
+     "Jogos de grupo",
+     "Ginástica: rolar, saltar e trepar",
+     "Dançar e expressar",
+     "Percursos na natureza",
+     "Na água: natação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "estudo_do_meio",
+    "disciplina": "Estudo do Meio",
+    "temas": [
+     "O meu corpo e a minha saúde",
+     "A família e a casa",
+     "Animais e plantas",
+     "O tempo e as estações",
+     "O meu passado: documentos e datas",
+     "A comunidade: serviços e culturas",
+     "Portugal no mapa e o meu caminho",
+     "Materiais, água e ambiente"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Números até 1000",
+     "Somar e subtrair",
+     "Tabuadas e multiplicação",
+     "Formas, medidas, horas e dinheiro",
+     "Padrões e sequências",
+     "Dados: tabelas e gráficos",
+     "Metades, terços e quartos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Histórias para ler e contar",
+     "Rimas e poemas",
+     "Palavras, frases e pontuação",
+     "Ouvir e falar",
+     "Escrever frases e pequenos textos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "3",
+  "ano": "3.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Amizade e emoções",
+     "Segurança na rua",
+     "Natureza e animais",
+     "Somos todos diferentes: interculturalidade",
+     "Ecrãs e internet em segurança"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_artistica",
+    "disciplina": "Educação Artística",
+    "temas": [
+     "Artes Visuais: desenho e colagem",
+     "Música: sons e instrumentos",
+     "Teatro e dança",
+     "Conhecer obras de arte e artistas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Correr, saltar e equilibrar",
+     "Jogos com bola",
+     "Ritmo e movimento",
+     "Ginástica: rolar, saltar e trepar",
+     "Percursos na natureza",
+     "Na água: natação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "estudo_do_meio",
+    "disciplina": "Estudo do Meio",
+    "temas": [
+     "Os sentidos e o corpo",
+     "Plantas e animais à nossa volta",
+     "O passado da minha terra",
+     "Primeiros socorros e vida saudável",
+     "A Terra, o Sol e a Lua",
+     "Relevo, água e erosão",
+     "Experiências: materiais, forças e luz",
+     "A Europa e os seus povos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "Hello! Colours and numbers",
+     "My family",
+     "My body",
+     "Where are you from? Countries",
+     "Days, months and seasons",
+     "At school: toys and games",
+     "Pets and transport"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Números até 1000 e operações",
+     "Frações simples",
+     "Figuras e sólidos",
+     "Medidas e dinheiro",
+     "Sequências e regularidades",
+     "Probabilidades: o acaso",
+     "Dados: tabelas e gráficos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Lendas e contos tradicionais",
+     "Poemas, lengalengas e trava-línguas",
+     "Ler e escrever textos",
+     "Ouvir e falar",
+     "Gramática: classes de palavras e frase"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "4",
+  "ano": "4.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Direitos e deveres",
+     "Cuidar do ambiente",
+     "Segurança e saúde",
+     "Ecrãs e internet em segurança",
+     "Rapazes e raparigas: igualdade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_artistica",
+    "disciplina": "Educação Artística",
+    "temas": [
+     "Artes Visuais: cor e pintura",
+     "Música: ritmo e canções",
+     "Expressão dramática",
+     "Dança e movimento",
+     "Conhecer obras de arte e artistas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Perícias com bola",
+     "Ginástica e equilíbrios",
+     "Jogos e cooperação",
+     "Dançar e expressar",
+     "Percursos na natureza",
+     "Na água: natação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "estudo_do_meio",
+    "disciplina": "Estudo do Meio",
+    "temas": [
+     "O corpo humano por dentro",
+     "A História de Portugal",
+     "Portugal: paisagens e regiões",
+     "Experiências: luz, ímanes e eletricidade",
+     "Portugal na Europa e no mundo",
+     "A Terra no Sistema Solar e a orientação",
+     "Rochas, solos, sismos e vulcões",
+     "Proteger o ambiente e o oceano"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "Animals",
+     "Food",
+     "Clothes and weather",
+     "My day: routines and time",
+     "My house and my town",
+     "Numbers to 100, ordinals and dates",
+     "My body and the five senses"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Números e operações",
+     "Frações e decimais",
+     "Geometria e medida",
+     "Dados e gráficos",
+     "Sequências e regularidades",
+     "Probabilidades: o acaso"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Contos e histórias",
+     "Poemas e rimas",
+     "Escrever textos",
+     "Gramática: palavras e frases",
+     "Ouvir e falar"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "5",
+  "ano": "5.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Regras e convivência na escola",
+     "Igualdade e diferença",
+     "Segurança rodoviária"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ciencias",
+    "disciplina": "Ciências Naturais",
+    "temas": [
+     "A água e o ar",
+     "Rochas e solo",
+     "Diversidade dos animais",
+     "Diversidade das plantas",
+     "A célula e o microscópio"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Jogos de cooperação e oposição",
+     "Andebol: iniciação",
+     "Danças tradicionais",
+     "Corridas e saltos",
+     "Futebol",
+     "Ginástica"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_musical",
+    "disciplina": "Educação Musical",
+    "temas": [
+     "Os sons e as suas qualidades",
+     "A voz e as canções",
+     "Música do mundo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_tecnologica",
+    "disciplina": "Educação Tecnológica",
+    "temas": [
+     "Medir e traçar",
+     "Papel e cartão",
+     "Objetos e necessidades"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_visual",
+    "disciplina": "Educação Visual",
+    "temas": [
+     "Formas e padrões",
+     "Texturas e colagem",
+     "Arte portuguesa"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "hgp",
+    "disciplina": "História e Geografia de Portugal",
+    "temas": [
+     "A Península Ibérica: localização e quadro natural",
+     "Primeiros povos e romanos",
+     "Muçulmanos e formação de Portugal",
+     "A vida em Portugal no século XIII",
+     "1383-1385 e os Descobrimentos",
+     "Da União Ibérica à Restauração"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "Hello! Me and my things",
+     "My family",
+     "My school",
+     "My house",
+     "Food and drinks",
+     "Free time and sports",
+     "Jobs and daily routines"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Múltiplos e divisores",
+     "Números decimais e frações",
+     "Ângulos e triângulos",
+     "Perímetros e áreas",
+     "Sequências e regularidades",
+     "Introdução às probabilidades"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Contos tradicionais e lendas",
+     "Poesia e tradição oral",
+     "Ler textos informativos",
+     "Gramática: classes de palavras",
+     "Texto dramático"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "tic",
+    "disciplina": "TIC",
+    "temas": [
+     "Conhecer o computador",
+     "Escrever no computador",
+     "Segurança e bom comportamento online",
+     "Pesquisar na internet",
+     "Programar com Scratch"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "6",
+  "ano": "6.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Direitos da criança",
+     "Saúde e bem-estar",
+     "Reciclar e proteger o ambiente"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ciencias",
+    "disciplina": "Ciências Naturais",
+    "temas": [
+     "Alimentação e digestão",
+     "Respiração e circulação",
+     "As plantas e a fotossíntese",
+     "Microrganismos e higiene",
+     "Excreção: a pele e os rins",
+     "Puberdade e reprodução humana",
+     "A reprodução das plantas com flor"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Jogos tradicionais",
+     "Voleibol",
+     "Ginástica",
+     "Atletismo: lançamentos e resistência",
+     "Basquetebol",
+     "Badminton: iniciação",
+     "Patinagem"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_musical",
+    "disciplina": "Educação Musical",
+    "temas": [
+     "Ritmo e pulsação",
+     "Melodia e notação",
+     "Instrumentos e música portuguesa"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_tecnologica",
+    "disciplina": "Educação Tecnológica",
+    "temas": [
+     "Materiais e ferramentas",
+     "Estruturas",
+     "Mecanismos e movimento"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_visual",
+    "disciplina": "Educação Visual",
+    "temas": [
+     "Luz, cor e sombra",
+     "Desenho de observação",
+     "Sinais e símbolos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "hgp",
+    "disciplina": "História e Geografia de Portugal",
+    "temas": [
+     "O terramoto de 1755 e o Marquês de Pombal",
+     "As invasões francesas e o liberalismo",
+     "A implantação da República",
+     "Do Estado Novo ao 25 de Abril",
+     "Portugal hoje",
+     "Portugal na 2.ª metade do século XIX",
+     "Os lugares onde vivemos",
+     "As atividades económicas",
+     "Tempos livres, transportes e telecomunicações"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "Food and drinks",
+     "Free time and sports",
+     "Animals",
+     "Weather and seasons",
+     "In town: services and directions",
+     "Holidays, travel and transport",
+     "Describing people and events"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Potências e números primos",
+     "Frações e decimais",
+     "O círculo",
+     "Volumes",
+     "Proporcionalidade direta",
+     "Simetrias e polígonos",
+     "Gráficos de linhas e histogramas",
+     "Probabilidades"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Histórias de aventura",
+     "Poesia e jogos de palavras",
+     "Escrever textos",
+     "Gramática: verbos e frases",
+     "«Rosa, Minha Irmã Rosa», de Alice Vieira",
+     "«Os Piratas», de Manuel António Pina",
+     "Gramática: voz passiva, pronomes e coordenação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "tic",
+    "disciplina": "TIC",
+    "temas": [
+     "Navegar em segurança",
+     "Pesquisar na internet",
+     "Criar apresentações e histórias digitais",
+     "Comunicar e colaborar em segurança",
+     "Programar com Scratch"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "7",
+  "ano": "7.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Convivência e bullying",
+     "Igualdade de género",
+     "Educação rodoviária",
+     "A água, um bem precioso"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ciencias",
+    "disciplina": "Ciências Naturais",
+    "temas": [
+     "Rochas e minerais",
+     "Estrutura interna e tectónica de placas",
+     "Sismos e vulcões",
+     "Fósseis e história da Terra",
+     "Dinâmica externa da Terra",
+     "Geologia e sustentabilidade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Futebol",
+     "Basquetebol",
+     "Ginástica de solo",
+     "Atletismo: corridas e saltos",
+     "Orientação",
+     "Dança",
+     "Badminton: iniciação",
+     "Condição física e Jogos Olímpicos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_visual",
+    "disciplina": "Educação Visual",
+    "temas": [
+     "Elementos visuais: ponto, linha e textura",
+     "Geometria e traçados",
+     "Banda desenhada e ilustração",
+     "Letras e tipografia"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "espanhol",
+    "disciplina": "Espanhol",
+    "temas": [
+     "Presentarse",
+     "El instituto",
+     "Mi casa",
+     "La ropa y las compras"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "frances",
+    "disciplina": "Francês",
+    "temas": [
+     "Se présenter",
+     "Le collège",
+     "Ma maison",
+     "Les vêtements"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "fisicoquimica",
+    "disciplina": "Físico-Química",
+    "temas": [
+     "O Universo e o Sistema Solar",
+     "Materiais e misturas",
+     "Energia",
+     "Peso, massa e gravidade",
+     "Propriedades e transformações dos materiais"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geografia",
+    "disciplina": "Geografia",
+    "temas": [
+     "Mapas e localização",
+     "O relevo",
+     "O clima",
+     "Rios e litoral",
+     "Descrever a paisagem",
+     "Biomas e formações vegetais"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia",
+    "disciplina": "História",
+    "temas": [
+     "A Pré-História",
+     "O Antigo Egito",
+     "A Grécia Antiga",
+     "Roma e a romanização",
+     "A Idade Média: Cristandade e Islão",
+     "O cristianismo e o fim do Império Romano",
+     "A formação do reino de Portugal",
+     "Portugal medieval: senhorios, concelhos e forais",
+     "Cultura medieval: universidade, românico e gótico",
+     "A crise do século XIV e 1383-1385"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "School life",
+     "Home and family",
+     "Shopping and clothes",
+     "Celebrations and festivals",
+     "Daily routines and future plans",
+     "In town: services and directions"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Números racionais",
+     "Proporcionalidade e percentagens",
+     "Equações do 1.º grau",
+     "Semelhança de figuras",
+     "Estatística",
+     "Sequências e regularidades",
+     "Polígonos e quadriláteros",
+     "Introdução às probabilidades"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "O texto narrativo",
+     "Poesia",
+     "Texto dramático",
+     "Gramática: classes e funções",
+     "Miguel Torga: «Miura»",
+     "«O Castelo de Faria», de Alexandre Herculano",
+     "«Leandro, Rei da Helíria», de Alice Vieira",
+     "Textos dos media: notícia, entrevista e biografia",
+     "Gramática: formação de palavras e conjuntivo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "tic",
+    "disciplina": "TIC",
+    "temas": [
+     "O computador e os ficheiros",
+     "Processador de texto",
+     "Segurança e privacidade online",
+     "Programar com Scratch",
+     "Multimédia: imagem, som, vídeo e 3D",
+     "Comunicar e colaborar em segurança"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "8",
+  "ano": "8.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Direitos humanos",
+     "Igualdade e não discriminação",
+     "Saúde e bem-estar",
+     "Media e cidadania digital",
+     "Desenvolvimento sustentável"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ciencias",
+    "disciplina": "Ciências Naturais",
+    "temas": [
+     "Ecossistemas",
+     "Cadeias e teias alimentares",
+     "Ciclos da matéria",
+     "Perturbações nos ecossistemas",
+     "Gestão sustentável dos recursos",
+     "A Terra, um planeta com vida",
+     "A célula e o microscópio"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Aquecimento e alongamentos",
+     "Jogos desportivos coletivos",
+     "Ginástica e equilíbrio",
+     "Atletismo",
+     "Condição física e saúde",
+     "Dança",
+     "Badminton: iniciação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_visual",
+    "disciplina": "Educação Visual",
+    "temas": [
+     "A cor",
+     "Comunicação visual: logótipo e cartaz",
+     "Desenho e perspetiva",
+     "Património e arte"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "espanhol",
+    "disciplina": "Espanhol",
+    "temas": [
+     "Mi familia y mis amigos",
+     "La comida",
+     "Mi ciudad",
+     "Tiempo libre y deportes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "frances",
+    "disciplina": "Francês",
+    "temas": [
+     "Ma famille et mes amis",
+     "La nourriture",
+     "Ma ville",
+     "Les loisirs et le sport"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "fisicoquimica",
+    "disciplina": "Físico-Química",
+    "temas": [
+     "Reações químicas",
+     "Som",
+     "Luz",
+     "Átomos, moléculas e fórmulas químicas",
+     "Tipos e velocidade das reações químicas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geografia",
+    "disciplina": "Geografia",
+    "temas": [
+     "Evolução da população",
+     "Distribuição da população",
+     "Migrações e diversidade cultural",
+     "Cidades e espaço rural",
+     "Recursos naturais e setor primário",
+     "Indústria, serviços e transportes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia",
+    "disciplina": "História",
+    "temas": [
+     "Renascimento e Reforma",
+     "Expansão marítima e encontro de culturas",
+     "Absolutismo e Restauração",
+     "Iluminismo e revoluções liberais",
+     "Revolução Industrial",
+     "O império português e a concorrência internacional",
+     "Barroco e Revolução Científica",
+     "O século XIX: burguesia e movimento operário"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "Daily routine and free time",
+     "Healthy lifestyle: food and sport",
+     "Technology and social media",
+     "The environment",
+     "Travelling and holidays",
+     "School events, leisure and festivities",
+     "In town: services and directions"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Potências e notação científica",
+     "Teorema de Pitágoras",
+     "Funções",
+     "Equações",
+     "Isometrias e sólidos geométricos",
+     "Dados e probabilidades",
+     "Sistemas de equações",
+     "Raiz quadrada e dízimas",
+     "Volumes de sólidos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Texto informativo: a notícia",
+     "Texto narrativo",
+     "Poesia",
+     "Texto dramático",
+     "Texto de opinião",
+     "Gramática",
+     "«Saga», de Sophia de Mello Breyner",
+     "«História Breve da Lua», de António Gedeão",
+     "Gramática: subordinação e predicativo do complemento direto"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "tic",
+    "disciplina": "TIC",
+    "temas": [
+     "Segurança digital",
+     "Pesquisar e citar fontes",
+     "Comunicar e colaborar online",
+     "Criar conteúdos digitais"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "9",
+  "ano": "9.º ano",
+  "disciplinas": [
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Democracia e instituições",
+     "Literacia financeira",
+     "Interculturalidade e migrações",
+     "Segurança, defesa e paz"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ciencias",
+    "disciplina": "Ciências Naturais",
+    "temas": [
+     "Saúde e estilos de vida",
+     "Alimentação e sistema digestivo",
+     "Circulação e respiração",
+     "Sistema nervoso e hormonal",
+     "Reprodução humana",
+     "Sistema urinário e pele",
+     "Primeiros socorros e suporte básico de vida",
+     "Hereditariedade e genética"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Andebol e voleibol",
+     "Ginástica de aparelhos",
+     "Badminton",
+     "Dança",
+     "Condição física e FITescola",
+     "Atletismo: barreiras, altura e peso",
+     "Patinagem",
+     "Desporto e sociedade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_visual",
+    "disciplina": "Educação Visual",
+    "temas": [
+     "Design e ergonomia",
+     "Arquitetura e espaço",
+     "Fotografia e imagem em movimento",
+     "Arte contemporânea",
+     "Publicidade e o poder das imagens"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "espanhol",
+    "disciplina": "Espanhol",
+    "temas": [
+     "Las profesiones y el futuro",
+     "El medio ambiente",
+     "Tecnología y redes sociales",
+     "Viajar por Hispanoamérica",
+     "La salud y el cuerpo",
+     "Personajes hispanos y el español en el mundo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "frances",
+    "disciplina": "Francês",
+    "temas": [
+     "Les métiers et l'avenir",
+     "L'environnement",
+     "Les médias et la technologie",
+     "Voyage dans la Francophonie"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "fisicoquimica",
+    "disciplina": "Físico-Química",
+    "temas": [
+     "Movimentos e forças",
+     "Eletricidade",
+     "Átomos e Tabela Periódica",
+     "Energia cinética e potencial",
+     "Forças e fluidos: a impulsão"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geografia",
+    "disciplina": "Geografia",
+    "temas": [
+     "Contrastes de desenvolvimento",
+     "Riscos naturais",
+     "Alterações climáticas e riscos mistos",
+     "Proteção do ambiente",
+     "Os climas da Terra",
+     "Interdependência e cooperação",
+     "Poluição e degradação do ambiente"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia",
+    "disciplina": "História",
+    "temas": [
+     "A 1.ª Guerra Mundial",
+     "Totalitarismos e Estado Novo",
+     "A 2.ª Guerra Mundial",
+     "Guerra Fria e descolonização",
+     "O 25 de Abril e a democracia",
+     "A Revolução Russa",
+     "Da I República à Ditadura Militar",
+     "Os loucos anos 20: sociedade e cultura",
+     "A Grande Depressão de 1929",
+     "O mundo contemporâneo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "The world of work",
+     "Teen life and relationships",
+     "Global issues and volunteering",
+     "Media and entertainment",
+     "School events, leisure and festivities",
+     "Everyday situations and services"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica",
+    "disciplina": "Matemática",
+    "temas": [
+     "Números reais e intervalos",
+     "Equações do 2.º grau",
+     "Funções",
+     "Trigonometria",
+     "Probabilidades",
+     "Casos notáveis e fatorização",
+     "Estatística: histogramas e quartis",
+     "Circunferência: ângulos, arcos e cordas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Auto da Barca do Inferno",
+     "Os Lusíadas",
+     "Texto de opinião",
+     "Gramática: frase complexa",
+     "Carta de Pero Vaz de Caminha",
+     "Conto de autor: «A aia», de Eça de Queirós",
+     "A crónica",
+     "Poesia portuguesa",
+     "Divulgação científica e recensão crítica",
+     "Gramática: pronomes, aspeto e modalidade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "tic",
+    "disciplina": "TIC",
+    "temas": [
+     "Inteligência artificial",
+     "Programação e algoritmos",
+     "Dados e folha de cálculo",
+     "Bem-estar digital",
+     "Dispositivos móveis: segurança e privacidade",
+     "Criar apps e tecnologias emergentes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ }
+]
