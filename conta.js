@@ -121,6 +121,7 @@ const Conta = (() => {
   async function remover(tid, uid) { return membros(tid).doc(uid).delete(); }
   async function minhasInscricoes() {
     // turmas do meu ano em que tenho pedido ou estou aceite
+    if (!perfil || perfil.papel !== "aluno") return [];
     const ts = await turmasDoAno(perfil.ano);
     const est = await Promise.all(ts.map((t) => meuEstado(t.id).catch(() => null)));
     return ts.map((t, i) => ({ ...t, estado: est[i] }));

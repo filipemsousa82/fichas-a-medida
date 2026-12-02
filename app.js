@@ -493,7 +493,7 @@ function abrirLogin() {
       </div>
       <p class="dlg-sub pequeno">Guardamos o mínimo. <a href="#privacidade">Política de privacidade</a></p>
     </form>`;
-    const correr = async (f) => { try { await f(); dlg.close(); avisar("Sessão iniciada."); rota(); } catch (e) { desenhar(Conta.msg(e)); } };
+    const correr = async (f) => { try { await f(); dlg.close(); avisar("Sessão iniciada."); if (!Conta.ativo()) rota(); } catch (e) { desenhar(Conta.msg(e)); } };
     $("#dlg-fechar", dlg).onclick = () => dlg.close();
     $("#l-google", dlg).onclick = () => correr(Conta.google);
     if ($("#l-apple", dlg)) $("#l-apple", dlg).onclick = () => correr(Conta.apple);
