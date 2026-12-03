@@ -2646,6 +2646,28 @@
     ]
    },
    {
+    "id": "geometria_descritiva_a",
+    "disciplina": "Geometria Descritiva A",
+    "temas": [
+     "Métodos geométricos auxiliares II",
+     "Figuras planas III",
+     "Sólidos III",
+     "Secções de sólidos e truncagem",
+     "Interseção de retas com sólidos",
+     "Sombras: conceitos e sombras de figuras",
+     "Sombras de sólidos",
+     "Axonometrias ortogonais",
+     "Axonometrias clinogonais"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
     "id": "historia_a",
     "disciplina": "História A",
     "temas": [
@@ -3021,6 +3043,29 @@
     ]
    },
    {
+    "id": "direito",
+    "disciplina": "Direito",
+    "temas": [
+     "O Direito e a ordem social",
+     "As fontes do Direito",
+     "O Estado e a Constituição",
+     "Os direitos fundamentais",
+     "A relação jurídica: pessoas, bens e contratos",
+     "O Direito Penal e o processo",
+     "Direito da Família",
+     "Direito do Trabalho",
+     "Direito do Consumo",
+     "Direito Internacional e da União Europeia"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
     "id": "economia_c",
     "disciplina": "Economia C",
     "temas": [
@@ -3264,6 +3309,49 @@
      "Tema opcional: introdução à inferência estatística",
      "Tema opcional: primitivas e integrais definidos",
      "Tema opcional: matrizes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "oficina_artes",
+    "disciplina": "Oficina de Artes",
+    "temas": [
+     "Metodologia de projeto em arte",
+     "Desenho e registo",
+     "Pintura e cor",
+     "Escultura e volume",
+     "Gravura e técnicas de impressão",
+     "Fotografia e imagem",
+     "Instalação e arte no espaço público",
+     "Arte e sustentabilidade",
+     "Exposição e comunicação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "oficina_multimedia_b",
+    "disciplina": "Oficina de Multimédia B",
+    "temas": [
+     "Introdução ao multimédia digital",
+     "Narrativa para multimédia",
+     "Texto e tipografia",
+     "Imagem digital",
+     "Som digital",
+     "Vídeo",
+     "Animação",
+     "Projeto multimédia"
     ],
     "niveis": [
      1,
