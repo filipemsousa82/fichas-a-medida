@@ -17,6 +17,8 @@ const ANO_CURTO = (id) => (id === "pre" ? "Pré" : id === "vae" ? "VAE" : id ===
 const ANOS_ESC = () => INDICE.filter((a) => a.id !== "multi");
 /** Turmas VAE (Educação Especial): juntam alunos de vários anos; os alunos entram por convite ou pedem para entrar. */
 const TURMAS_VAE = ["VAE - 2º e 3º Ciclos", "VAE - Multi - 2º e 3º Ciclos", "VAE-JI+1ºCiclo", "VAE - Secundário"];
+/** Turmas VAE com alunos com multideficiência: «Dar um trabalho» abre as atividades do Nível 4. */
+const VAE_MULTI = (nome) => /multi|JI\+1/i.test(nome || "");
 const quando = (t) => (t && t.seconds ? new Date(t.seconds * 1000).toLocaleDateString("pt-PT", { day: "numeric", month: "short" }) : "");
 const primeiro = (n) => (n || "").trim().split(/\s+/)[0];
 
@@ -344,6 +346,7 @@ function dlgNovaTurma() {
     <div class="dlg-cab"><h2>Nova turma</h2><button type="button" class="fechar" aria-label="Fechar">✕</button></div>
     ${p.escolas.length > 1 ? `<span class="rotulo">Escola</span><div class="chips" id="t-esc">${p.escolas.map((c) => `<button type="button" class="chip" data-v="${c}" aria-pressed="${c === escola}">${esc(curtoEscola(c))}</button>`).join("")}</div>` : `<p class="sub">🏫 ${esc(nomeEscola(escola))}</p>`}
     ${p.ee ? `<span class="rotulo">Turmas VAE <small>(Educação Especial, vários anos)</small></span><div class="chips" id="t-vae">${TURMAS_VAE.map((x) => `<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="false">🧩 ${esc(x)}</button>`).join("")}</div>
+    <button type="button" class="btn" id="t-vae-todas">🧩 Criar as ${TURMAS_VAE.length} turmas VAE de uma vez</button>
     <p class="sub">Ou uma turma normal:</p>` : ""}
     <span class="rotulo">Ano</span><div class="chips" id="t-ano">${INDICE.filter((a) => anosP.includes(a.id)).map((a) => `<button type="button" class="chip" data-v="${a.id}" aria-pressed="${a.id === ano}">${ANO_CURTO(a.id)}</button>`).join("")}</div>
     <span class="rotulo">Disciplina</span><div class="chips" id="t-disc"></div>
@@ -367,6 +370,16 @@ function dlgNovaTurma() {
     const b = e.target.closest(".chip"); if (!b) return; vae = b.dataset.v; ano = "vae"; disc = "Apoio Educação Especial";
     $$("#t-vae .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); $$("#t-ano .chip", d).forEach((c) => c.setAttribute("aria-pressed", false));
     $("#t-disc", d).innerHTML = `<span class="sub">Turma VAE: junta alunos de vários anos.</span>`; $("#t-prev", d).textContent = "Vai aparecer como: " + vae;
+  };
+  if ($("#t-vae-todas", d)) $("#t-vae-todas", d).onclick = async (e) => {
+    const er = $("#t-erro", d); if (!escola) { er.hidden = false; er.textContent = "Escolhe primeiro a escola."; return; }
+    const b = e.target; b.disabled = true; b.textContent = "A criar…";
+    try {
+      const ja = (await Conta.minhasTurmas()).filter((t) => t.escola === escola).map((t) => t.nome);
+      const faltam = TURMAS_VAE.filter((x) => !ja.includes(x));
+      for (const [i, x] of faltam.entries()) await Conta.criarTurma({ escola, ano: "vae", disciplina: "Apoio Educação Especial", nome: x, cor: CORES_TURMA[(i + 1) % CORES_TURMA.length] });
+      d.close(); avisar(faltam.length ? `Criadas ${faltam.length} turmas VAE.` : "As turmas VAE já existiam nesta escola."); vTurmas();
+    } catch (x) { er.hidden = false; er.textContent = Conta.msg(x); b.disabled = false; }
   };
   $("#t-ano", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; ano = b.dataset.v; disc = null; vae = null; if ($("#t-vae", d)) $$("#t-vae .chip", d).forEach((c) => c.setAttribute("aria-pressed", false)); $$("#t-ano .chip", d).forEach((c) => c.setAttribute("aria-pressed", c === b)); discs(); };
   $("#t-disc", d).onclick = (e) => { const b = e.target.closest(".chip"); if (!b || vae) return; disc = b.dataset.v; discs(); };
@@ -417,7 +430,7 @@ async function vTurma(tid) {
     if (b.dataset.recusar) { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmar"; b.classList.add("perigo"); return; } await Conta.remover(tid, b.dataset.recusar); vTurma(tid); }
   };
   $("#b-atribuir").onclick = () => {
-    const anoT = t.ano === "vae" && /multi/i.test(t.nome) ? "multi" : t.ano;
+    const anoT = t.ano === "vae" && VAE_MULTI(t.nome) ? "multi" : t.ano;
     const ai = INDICE.findIndex((a) => a.id === anoT), di = ai >= 0 ? INDICE[ai].disciplinas.findIndex((d) => d.disciplina === t.disciplina) : -1;
     if (ai >= 0) Object.assign(ESTADO, { ai, di: Math.max(0, di), ti: 0 });
     try { sessionStorage.setItem("nee:turma-alvo", tid); } catch (x) {}
