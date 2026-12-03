@@ -416,3 +416,11 @@ button.porta { font: inherit; text-align: left; cursor: pointer; }
 /* Multideficiência: cartões grandes de escolha */
 table.cartoes td { text-align: center; padding: 10px; font-size: 1.05em; }
 .emo { font-size: 2.2em; line-height: 1.1; }
+
+/* Selo NAVELAB no canto superior direito: visível mas discreto */
+.selo-navelab { width: 36px; height: 36px; border-radius: 50%; opacity: .85; flex: none; transition: opacity .2s; }
+.selo-navelab:hover { opacity: 1; }
+@media (max-width: 520px) { .selo-navelab { width: 30px; height: 30px; } }
+@media print { .selo-navelab { display: none; } }
+.topo-in > .modos { margin-left: auto; }
+.topo-dir .conta-btn { margin-left: 0; }

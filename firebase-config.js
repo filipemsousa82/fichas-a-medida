@@ -14,4 +14,4 @@ window.LOGIN_APPLE = false;
 window.DOMINIO_ESCOLA = "alapraia.edu.pt";
 /* Agrupamento cujos professores com email da escola ficam aprovados logo (AE da Alapraia). */
 window.AGRUPAMENTO_ESCOLA = "170690";
-window.VERSAO_APP = "2026-12-03e";
+window.VERSAO_APP = "2026-12-03f";
