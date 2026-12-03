@@ -836,6 +836,7 @@ async function vistaAlunoTarefa(c) {
     $("#vista").innerHTML = `<p class="erro">Não foi possível carregar as fichas. Verifica a ligação à internet e recarrega a página.</p>`; return;
   }
   if ("speechSynthesis" in window) speechSynthesis.getVoices();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   addEventListener("hashchange", () => { fichaAtual = 0; rota(); window.scrollTo(0, 0); blocoBarra(); });
   blocoBarra();
   const bc = $("#b-conta");
