@@ -1926,5 +1926,1446 @@
     ]
    }
   ]
+ },
+ {
+  "id": "10",
+  "ano": "10.º ano",
+  "disciplinas": [
+   {
+    "id": "alemao",
+    "disciplina": "Alemão",
+    "temas": [
+     "Ich stelle mich vor",
+     "Familie und Freunde",
+     "Wohnen",
+     "Essen und Trinken",
+     "Mein Tag und die Uhrzeit",
+     "Schule und Lernen",
+     "Freizeit, Hobbys und Handy",
+     "Die deutschsprachigen Länder und Portugal"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "biologia_geologia",
+    "disciplina": "Biologia e Geologia",
+    "temas": [
+     "Subsistemas terrestres e ciclo das rochas",
+     "Raciocínio geológico e tempo da Terra",
+     "Mobilismo e Tectónica de Placas",
+     "Vulcanismo",
+     "Sismologia e risco sísmico",
+     "Estrutura interna da Terra",
+     "Biodiversidade e ecossistemas",
+     "Células e biomoléculas",
+     "Obtenção de matéria: membrana e heterotrofia",
+     "Obtenção de matéria: fotossíntese",
+     "Transporte nas plantas",
+     "Transporte nos animais",
+     "Respiração, fermentação e trocas gasosas"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Direitos humanos",
+     "Igualdade de género",
+     "Interculturalidade e combate à discriminação",
+     "Saúde e bem-estar",
+     "Sexualidade e afetos",
+     "Segurança rodoviária"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "desenho_a",
+    "disciplina": "Desenho A",
+    "temas": [
+     "Observar e registar: o diário gráfico",
+     "Modos de registo: observação, memória e imaginação",
+     "Materiais e suportes",
+     "Traço, mancha e técnica mista",
+     "Forma, valor e textura",
+     "A cor",
+     "Espaço, volume e escala",
+     "Composição: síntese e transformação",
+     "Desenho digital",
+     "O desenho na arte e a leitura de imagens"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "economia_a",
+    "disciplina": "Economia A",
+    "temas": [
+     "A atividade económica e a ciência económica",
+     "Necessidades e consumo",
+     "Bens, produção e fatores produtivos",
+     "O fator trabalho e o desenvolvimento tecnológico",
+     "Combinação dos fatores, produtividade e custos",
+     "Preços e mercados",
+     "Moeda e inflação",
+     "Rendimentos e distribuição",
+     "Utilização dos rendimentos: consumo, poupança e investimento"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Basquetebol e futebol",
+     "Andebol e voleibol",
+     "Ginástica: solo, aparelhos e acrobática",
+     "Atividades rítmicas expressivas",
+     "Atletismo",
+     "Raquetas: badminton, ténis e ténis de mesa",
+     "Patinagem",
+     "Orientação, luta, natação e jogos tradicionais",
+     "Aptidão física e FITescola",
+     "Estilo de vida saudável",
+     "Desporto, sociedade e ambiente",
+     "Suporte Básico de Vida"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "espanhol",
+    "disciplina": "Espanhol",
+    "temas": [
+     "Aprender lenguas",
+     "Ser joven hoy",
+     "Ciudadanía y convivencia",
+     "El mundo del trabajo",
+     "El español en el mundo",
+     "España y Portugal: historia y cultura compartidas",
+     "Fiestas y tradiciones",
+     "De viaje",
+     "Ocio y tiempo libre",
+     "La salud y el bienestar"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "filosofia",
+    "disciplina": "Filosofia",
+    "temas": [
+     "O que é a filosofia",
+     "Argumento, validade e verdade",
+     "Lógica proposicional",
+     "Argumentação informal e falácias",
+     "Determinismo e liberdade",
+     "Os valores e o juízo moral",
+     "A ética de Kant",
+     "A ética de Mill",
+     "A justiça social: Rawls e os críticos",
+     "Temas/problemas do mundo contemporâneo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "frances",
+    "disciplina": "Francês",
+    "temas": [
+     "Identité et adolescence",
+     "Famille et amitié",
+     "Le quotidien et le logement",
+     "Consommation et réclamations",
+     "École, études et Erasmus",
+     "Loisirs, sport et culture",
+     "Santé et bien-être",
+     "Voyages, Francophonie et stéréotypes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "fisica_quimica_a",
+    "disciplina": "Física e Química A",
+    "temas": [
+     "Massa e tamanho dos átomos",
+     "Energia dos eletrões e espetros",
+     "Modelo quântico e configuração eletrónica",
+     "Tabela Periódica",
+     "Ligação química",
+     "Gases e dispersões",
+     "Transformações químicas e energia",
+     "Energia e movimentos",
+     "Energia e fenómenos elétricos",
+     "Energia, fenómenos térmicos e radiação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geografia_a",
+    "disciplina": "Geografia A",
+    "temas": [
+     "Portugal: posição e organização do território",
+     "A evolução da população portuguesa",
+     "Estrutura etária, envelhecimento e população ativa",
+     "A distribuição da população",
+     "Os recursos do subsolo e a energia",
+     "A radiação solar e a temperatura",
+     "O clima e a precipitação",
+     "Os recursos hídricos",
+     "O litoral português",
+     "O mar português: ZEE, pesca e aquicultura"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geometria_descritiva_a",
+    "disciplina": "Geometria Descritiva A",
+    "temas": [
+     "Geometria no espaço: ponto, reta e plano",
+     "Projeções e sistemas de representação",
+     "Sistemas diédrico e triédrico",
+     "Representação do ponto",
+     "Segmento de reta e reta",
+     "Figuras planas I",
+     "O plano e as retas notáveis",
+     "Interseções",
+     "Paralelismo e perpendicularidade",
+     "Sólidos I",
+     "Métodos geométricos auxiliares I",
+     "Figuras planas II e sólidos II"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia_a",
+    "disciplina": "História A",
+    "temas": [
+     "O modelo ateniense",
+     "O modelo romano e a romanização",
+     "Da Europa romana à Europa medieval",
+     "Portugal medieval: concelhos, senhores e rei",
+     "A expansão portuguesa e o primeiro império global",
+     "Rotas globais e tráfico de seres humanos",
+     "Renascimento: a reinvenção das formas artísticas",
+     "Reforma e Contrarreforma"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia_cultura_artes",
+    "disciplina": "História da Cultura e das Artes",
+    "temas": [
+     "Criatividade e ruturas",
+     "A Cultura da Ágora: Atenas, a pólis e os mitos",
+     "A Cultura da Ágora: arte grega e teatro",
+     "A Cultura do Senado: Roma, lei e cidade",
+     "A Cultura do Senado: escultura, pintura e mosaico",
+     "A Cultura do Mosteiro: Carlos Magno e o românico",
+     "A Cultura do Mosteiro: arte islâmica e moçárabe",
+     "A Cultura da Catedral: cidade medieval e gótico",
+     "A Cultura da Catedral: Peste Negra, manuelino e pintura flamenga",
+     "A Cultura do Palácio: humanismo e mecenato",
+     "A Cultura do Palácio: arte do Renascimento e Maneirismo"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "A world of many languages: English everywhere",
+     "Music, exchanges and community programmes",
+     "The technological world: innovation",
+     "Technology and social change",
+     "The Internet and global communication",
+     "Communication and ethics",
+     "Young people today",
+     "Young people of the future"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "latim_a",
+    "disciplina": "Latim A",
+    "temas": [
+     "O latim no nosso dia a dia",
+     "Mitos e lendas greco-latinos",
+     "A fundação de Roma e os reis",
+     "A religião romana",
+     "A família e a vida privada dos Romanos",
+     "Ler latim: pronúncia clássica",
+     "Nomes e adjetivos: casos e declinações",
+     "Pronomes, numerais e palavras invariáveis",
+     "O verbo latino",
+     "A frase latina e a tradução",
+     "Do latim ao português"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "literatura_portuguesa",
+    "disciplina": "Literatura Portuguesa",
+    "temas": [
+     "Projeto Individual de Leitura",
+     "Lírica e sátira galego-portuguesas",
+     "Prosa medieval: Livros de Linhagens e Fernão Lopes",
+     "Lírica camoniana: redondilhas, sonetos e canção",
+     "Gil Vicente: teatro",
+     "António José da Silva: Guerras do Alecrim e Manjerona",
+     "Bernardim Ribeiro: Menina e Moça",
+     "Fernão Mendes Pinto: Peregrinação",
+     "Padre António Vieira: Sermão da Sexagésima",
+     "Bocage: do Neoclassicismo ao Pré-Romantismo",
+     "Escrita e oralidade literárias"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica_a",
+    "disciplina": "Matemática A",
+    "temas": [
+     "Modelos matemáticos nas eleições",
+     "Modelos matemáticos na partilha",
+     "Modelos matemáticos em finanças",
+     "Estatística: população, amostra e dados univariados",
+     "Estatística: dados bivariados",
+     "Geometria sintética: pontos notáveis do triângulo",
+     "Generalidades acerca de funções",
+     "Funções quadráticas",
+     "Funções definidas por ramos e função módulo",
+     "Geometria analítica no plano",
+     "Geometria analítica no espaço",
+     "Vetores no plano e no espaço"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "macs",
+    "disciplina": "Matemática Aplicada às Ciências Sociais",
+    "temas": [
+     "Modelos matemáticos nas eleições",
+     "Partilha proporcional: métodos de Hondt e outros",
+     "Partilha equilibrada: casos contínuo e discreto",
+     "Estatística: problema, população e amostra",
+     "Estatística: tabelas e gráficos",
+     "Estatística: medidas de localização e dispersão",
+     "Estatística: dados bivariados",
+     "Modelos financeiros",
+     "Matemática nos salários",
+     "Matemática na poupança e no crédito"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Cantigas de amigo",
+     "Cantigas de amor e de escárnio e maldizer",
+     "Fernão Lopes: Crónica de D. João I",
+     "Gil Vicente: Farsa de Inês Pereira",
+     "Camões lírico: redondilhas e sonetos",
+     "Os Lusíadas: reflexões do Poeta",
+     "Oralidade: reportagem, documentário e exposição oral",
+     "Leitura: relato de viagem, exposição, apreciação crítica e cartoon",
+     "Escrita: síntese, exposição e apreciação crítica",
+     "Gramática: origem e evolução do português",
+     "Gramática: frase simples e complexa, palavras e modalidade",
+     "Gramática: texto, anáfora e situação de comunicação"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "11",
+  "ano": "11.º ano",
+  "disciplinas": [
+   {
+    "id": "alemao",
+    "disciplina": "Alemão",
+    "temas": [
+     "Gesundheit und Wohlbefinden",
+     "Einkaufen und Mode",
+     "Reisen und Verkehr",
+     "Arbeit und Nebenjob",
+     "Freundschaft, Liebe und Konflikte",
+     "Medien und Internet",
+     "Umwelt und Nachhaltigkeit",
+     "Feste und Traditionen in D-A-CH"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "biologia_geologia",
+    "disciplina": "Biologia e Geologia",
+    "temas": [
+     "ADN, ARN e síntese de proteínas",
+     "Ciclo celular e mitose",
+     "Reprodução assexuada",
+     "Meiose, fecundação e variabilidade",
+     "Ciclos de vida",
+     "Evolução biológica",
+     "Sistemática dos seres vivos",
+     "Rochas sedimentares e minerais",
+     "Magmatismo e rochas magmáticas",
+     "Deformação de rochas",
+     "Metamorfismo e rochas metamórficas",
+     "Recursos geológicos e água subterrânea"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Desenvolvimento sustentável",
+     "Ambiente e alterações climáticas",
+     "Media e literacia digital",
+     "Literacia financeira",
+     "Risco e proteção civil",
+     "Bem-estar animal"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "desenho_a",
+    "disciplina": "Desenho A",
+    "temas": [
+     "Movimentos artísticos e juízo crítico",
+     "Esquisso, desenho de viagem e diário gráfico",
+     "Forma: plano, superfície, textura e estrutura",
+     "Cor e luz",
+     "Espaço e volume: profundidade",
+     "Movimento e tempo",
+     "Cânones e proporção",
+     "Figura humana: análise e síntese do corpo",
+     "Meios digitais e transformação da imagem"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "economia_a",
+    "disciplina": "Economia A",
+    "temas": [
+     "Os agentes económicos e o circuito económico",
+     "A Contabilidade Nacional e a ótica da produção",
+     "O PIB nas óticas da despesa e do rendimento",
+     "Limitações da Contabilidade Nacional",
+     "A Balança de Pagamentos",
+     "Câmbios, comércio internacional e políticas comerciais",
+     "O Estado e o Orçamento do Estado",
+     "Políticas económicas e sociais do Estado",
+     "A integração europeia e as instituições da UE",
+     "Desafios da área do euro e da União Europeia"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Basquetebol e andebol: jogar com tática",
+     "Futebol e voleibol: jogar com tática",
+     "Ginástica acrobática e de aparelhos",
+     "Atletismo: provas combinadas em equipa",
+     "Dança e coreografia",
+     "Patinagem: hóquei, artística e corrida",
+     "Ténis e ténis de mesa",
+     "Luta e judo",
+     "Métodos e meios de treino",
+     "Dopagem e riscos para a saúde",
+     "Lesões, doenças e segurança na prática"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "espanhol",
+    "disciplina": "Espanhol",
+    "temas": [
+     "Estilos de aprendizaje",
+     "Los jóvenes en España y en Portugal",
+     "Ciudadanos europeos: unidad y diversidad",
+     "Infecciones y enfermedades",
+     "Elegir una profesión",
+     "Las lenguas de España y las lenguas amerindias",
+     "Personajes famosos del mundo hispano",
+     "Música erudita y popular",
+     "Literatura contemporánea en español"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "filosofia",
+    "disciplina": "Filosofia",
+    "temas": [
+     "O problema do conhecimento e o ceticismo",
+     "Descartes e o racionalismo",
+     "Hume e o empirismo",
+     "A ciência e o problema da indução",
+     "Popper e o falsificacionismo",
+     "A evolução da ciência: Popper e Kuhn",
+     "O que é a arte? Teorias essencialistas",
+     "Teorias não essencialistas da arte",
+     "A existência de Deus",
+     "Fé, razão e o problema do mal",
+     "Ética e tecnociência: temas do mundo atual"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "frances",
+    "disciplina": "Francês",
+    "temas": [
+     "Le monde du travail",
+     "Solidarité et bénévolat",
+     "Vivre en ville, vivre à la campagne",
+     "Environnement et développement durable",
+     "Arts, cinéma et littérature",
+     "Médias et information",
+     "Sciences et technologies au quotidien",
+     "Diversité et citoyenneté"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "fisica_quimica_a",
+    "disciplina": "Física e Química A",
+    "temas": [
+     "Tempo, posição, velocidade e aceleração",
+     "Interações e seus efeitos",
+     "Forças e movimentos",
+     "Sinais, ondas e som",
+     "Eletromagnetismo e indução",
+     "Ondas eletromagnéticas e luz",
+     "Aspetos quantitativos das reações químicas",
+     "Equilíbrio químico",
+     "Reações ácido-base",
+     "Reações de oxidação-redução",
+     "Soluções e equilíbrio de solubilidade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geografia_a",
+    "disciplina": "Geografia A",
+    "temas": [
+     "A agricultura portuguesa",
+     "Espaços rurais em mudança",
+     "As áreas urbanas: organização interna",
+     "Expansão urbana e planeamento",
+     "A rede urbana e as relações campo-cidade",
+     "Transportes: modos e redes",
+     "As telecomunicações e a sociedade digital",
+     "Portugal na União Europeia e a coesão territorial",
+     "Valorização ambiental e política ambiental europeia"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia_a",
+    "disciplina": "História A",
+    "temas": [
+     "Antigo Regime e absolutismo",
+     "Inglaterra: a Europa dos parlamentos",
+     "Mercantilismo, colónias e arranque industrial",
+     "Portugal no espaço atlântico e o pombalismo",
+     "As Luzes e a modernidade europeia",
+     "As revoluções americana e francesa",
+     "A implantação do liberalismo em Portugal",
+     "O legado do liberalismo e a abolição da escravatura",
+     "Industrialização e capitalismo liberal",
+     "A sociedade industrial e o movimento operário",
+     "Portugal, uma sociedade capitalista periférica",
+     "Os caminhos da cultura no século XIX"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia_cultura_artes",
+    "disciplina": "História da Cultura e das Artes",
+    "temas": [
+     "A Cultura do Palco: Versalhes e os palcos da Europa",
+     "O barroco: arquitetura, escultura e pintura",
+     "A Cultura do Salão: Luzes, Rousseau e a Revolução",
+     "Rococó, Baixa Pombalina e neoclassicismo",
+     "A Cultura da Gare: ferro, Eiffel e a cidade industrial",
+     "Romantismo e revivalismos",
+     "Realismo, impressionismo e Arte Nova",
+     "A Cultura do Cinema: invenções e Chaplin",
+     "As vanguardas: da provocação à abstração",
+     "Arte, poder e função: entre guerras e arte portuguesa até aos anos 60",
+     "A Cultura do Espaço Virtual: globalização, Pop Art e Op Art",
+     "Arte-acontecimento, arte contemporânea e arquitetura"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "Threats to the environment",
+     "Demographic issues",
+     "Bioethics",
+     "Civic and solidarity action",
+     "Consumer habits",
+     "Advertising and marketing",
+     "Consumer rights and ethical production",
+     "The changing world of work",
+     "Young people and the job market",
+     "Diversity of English-speaking cultures",
+     "Multicultural society and social action"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "latim_a",
+    "disciplina": "Latim A",
+    "temas": [
+     "Roma conquista o Mediterrâneo",
+     "A conquista e a romanização da Hispânia",
+     "O legado romano em Portugal",
+     "A educação em Roma",
+     "Patrícios e plebeus: a sociedade romana",
+     "O dia de um romano: negotium e o fórum",
+     "O otium: espetáculos, termas e banquetes",
+     "Pronomes, advérbios e graus",
+     "O conjuntivo e as formas nominais do verbo",
+     "As orações subordinadas e a tradução"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "literatura_portuguesa",
+    "disciplina": "Literatura Portuguesa",
+    "temas": [
+     "Romantismo: Garrett e Herculano",
+     "Camilo Castelo Branco",
+     "Realismo: Eça de Queirós",
+     "Poesia: Antero de Quental e Cesário Verde",
+     "Simbolismo: António Nobre e Camilo Pessanha",
+     "Orpheu e o Modernismo",
+     "Poesia portuguesa contemporânea",
+     "Teatro do século XX: Raul Brandão e José Cardoso Pires",
+     "Romance do século XX (I): Aquilino, Nemésio, Carlos de Oliveira, Irene Lisboa, Torga",
+     "Romance do século XX (II): Agustina, Vergílio Ferreira, Jorge de Sena, Saramago",
+     "Escrita e oralidade: crítica literária e intertextualidade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica_a",
+    "disciplina": "Matemática A",
+    "temas": [
+     "Trigonometria e círculo trigonométrico",
+     "Funções trigonométricas e fenómenos periódicos",
+     "Produto escalar",
+     "Contagem",
+     "Sucessões",
+     "Progressões aritméticas e geométricas",
+     "Funções polinomiais: cúbicas e quárticas",
+     "Operações com funções e funções racionais",
+     "Cálculo diferencial: taxa de variação e derivada",
+     "Derivadas: monotonia, extremos e otimização"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "macs",
+    "disciplina": "Matemática Aplicada às Ciências Sociais",
+    "temas": [
+     "Introdução aos grafos",
+     "Grafos de Euler",
+     "Grafos de Hamilton e árvores",
+     "Modelos populacionais: crescimento linear e exponencial",
+     "Modelos populacionais: crescimento logarítmico e logístico",
+     "Probabilidade",
+     "Probabilidade condicionada",
+     "Modelos de probabilidade em espaços finitos",
+     "Modelo Normal",
+     "Introdução à inferência estatística",
+     "Intervalos de confiança"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Padre António Vieira: Sermão de Santo António",
+     "Almeida Garrett: Frei Luís de Sousa",
+     "Prosa romântica: Viagens na Minha Terra, A Abóbada, Amor de Perdição",
+     "Eça de Queirós: Os Maias",
+     "Antero de Quental: sonetos",
+     "Cesário Verde: O Sentimento dum Ocidental",
+     "Oralidade: exposição, discurso político e debate",
+     "Leitura: discurso político, artigo de opinião e apreciação crítica",
+     "Escrita: texto de opinião, apreciação crítica e exposição",
+     "Gramática: constituintes da frase e articulação entre frases",
+     "Gramática: coesão, deixis e reprodução do discurso"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "12",
+  "ano": "12.º ano",
+  "disciplinas": [
+   {
+    "id": "alemao",
+    "disciplina": "Alemão",
+    "temas": [
+     "Lebensstile und Zukunftspläne",
+     "Ausbildung und Arbeitswelt",
+     "Ehrenamt und gemeinsame Projekte",
+     "Interkulturelles Leben und Migration",
+     "Umwelt, Klima und Technik",
+     "Digitale Welt und künstliche Intelligenz",
+     "Deutsche Geschichte: Mauer und Wiedervereinigung",
+     "Kultur in D-A-CH: Musik, Film und Literatur"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "antropologia",
+    "disciplina": "Antropologia",
+    "temas": [
+     "A Antropologia como ciência",
+     "Ciclo de vida e rituais",
+     "Memória social e tradição",
+     "Poder, dominação e resistência",
+     "Evoluções humanas",
+     "Diversidade cultural e globalização",
+     "Corpos, géneros e famílias",
+     "Etnografia e partilha: o trabalho final"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "aplicacoes_informaticas_b",
+    "disciplina": "Aplicações Informáticas B",
+    "temas": [
+     "Algoritmos",
+     "Variáveis, tipos de dados e operadores",
+     "Estruturas de seleção",
+     "Estruturas repetitivas",
+     "Funções e parâmetros",
+     "Arrays (listas)",
+     "Multimédia e interatividade",
+     "Texto e imagem digital",
+     "Som, vídeo e animação",
+     "Projeto multimédia"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "biologia",
+    "disciplina": "Biologia",
+    "temas": [
+     "Gametogénese, fecundação e regulação hormonal",
+     "Contraceção e reprodução medicamente assistida",
+     "Hereditariedade: Mendel e Morgan",
+     "Herança humana: grupos sanguíneos, daltonismo e hemofilia",
+     "Mutações e cancro",
+     "Engenharia genética e biotecnologia do ADN",
+     "Sistema imunitário",
+     "Desequilíbrios imunitários e anticorpos monoclonais",
+     "Microrganismos, enzimas e alimentos",
+     "OGM e controlo de pragas",
+     "Preservar e recuperar o ambiente"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "cidadania",
+    "disciplina": "Cidadania e Desenvolvimento",
+    "temas": [
+     "Participação democrática",
+     "O mundo do trabalho",
+     "Empreendedorismo",
+     "Voluntariado",
+     "Cidadania europeia",
+     "Segurança, defesa e paz no mundo atual"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ciencia_politica",
+    "disciplina": "Ciência Política",
+    "temas": [
+     "O que é a Ciência Política",
+     "O poder político e o Estado moderno",
+     "Direitos do Homem e cidadania",
+     "Ideologias políticas: direita e esquerda",
+     "Regimes democráticos e não democráticos",
+     "Sistemas de governo e políticas públicas",
+     "Partidos, movimentos sociais e eleições",
+     "O sistema político português",
+     "A União Europeia e os cidadãos",
+     "Multiculturalismo, minorias e migrações",
+     "Globalização e governança global"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "classicos_literatura",
+    "disciplina": "Clássicos da Literatura",
+    "temas": [
+     "Dante e Boccaccio: do fim da Idade Média ao Humanismo",
+     "Cervantes, Shakespeare e Calderón: o mundo como teatro",
+     "Utopia e viagem: More, Camões e Fernão Mendes Pinto",
+     "Goethe e A Paixão do Jovem Werther",
+     "O romance do século XIX: Dostoiévski ou Dickens",
+     "Strindberg e A Menina Júlia: o teatro naturalista",
+     "Modernismo e vanguardas: Rilke, Campos, Almada e Marinetti",
+     "Proust e a memória",
+     "Narrativa contemporânea: romance, conto e crónica",
+     "Escrever e falar sobre literatura"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "desenho_a",
+    "disciplina": "Desenho A",
+    "temas": [
+     "Ver e interpretar: múltiplas leituras da imagem",
+     "Reinterpretar referências artísticas",
+     "Diversidade cultural e identidade",
+     "Transformar a forma",
+     "Esquemas cromáticos",
+     "Composição e princípios estéticos",
+     "Materiais e técnicas não convencionais",
+     "Meios digitais e transformação gráfica",
+     "Corpo e cabeça: expressão"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "economia_c",
+    "disciplina": "Economia C",
+    "temas": [
+     "Crescimento e desenvolvimento",
+     "O crescimento económico moderno e os ciclos",
+     "A mundialização das trocas e as empresas transnacionais",
+     "Fluxos de capitais, de pessoas e globalização cultural",
+     "Polarização das trocas e dívida externa",
+     "Integração regional e regulação da economia mundial",
+     "Custos demográficos do crescimento",
+     "Custos ecológicos do crescimento",
+     "Os Direitos Humanos: conceito e gerações",
+     "Economia, desenvolvimento e Direitos Humanos"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "educacao_fisica",
+    "disciplina": "Educação Física",
+    "temas": [
+     "Jogos coletivos: estratégia e liderança",
+     "Ginástica: composição e avaliação",
+     "Atletismo: treino e competição",
+     "Projeto coreográfico",
+     "Raquetas em competição",
+     "Patinagem e judo: aperfeiçoamento",
+     "O meu plano de treino",
+     "Especialização precoce e abandono",
+     "Violência e espírito desportivo",
+     "Corrupção e verdade desportiva"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "espanhol",
+    "disciplina": "Espanhol",
+    "temas": [
+     "Los jóvenes y el futuro",
+     "Derechos y deberes",
+     "Convivencia e integración",
+     "Ecología y medio ambiente",
+     "Geografía de España y de América",
+     "Entrevistas de trabajo",
+     "El español en el mundo: extensión y variedades",
+     "Museos y patrimonio cultural hispano",
+     "Fiestas tradicionales y temáticas",
+     "Televisión, cine y teatro",
+     "Cuidados corporales y enfermedades habituales",
+     "Literatura y artes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "filosofia_a",
+    "disciplina": "Filosofia A",
+    "temas": [
+     "Do tema ao problema filosófico",
+     "Ler uma obra: contexto e autor",
+     "Conceitos e argumentos de uma obra",
+     "Comentário crítico de uma obra",
+     "Confronto entre as obras lidas",
+     "Platão: o Górgias e a retórica",
+     "Locke: a Carta sobre a Tolerância",
+     "Arendt: Verdade e Política"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "frances",
+    "disciplina": "Francês",
+    "temas": [
+     "Mondialisation et consommation",
+     "Science, santé et éthique",
+     "Numérique, IA et vie privée",
+     "Climat et transition énergétique",
+     "Europe et citoyenneté",
+     "Littérature et arts francophones",
+     "Le travail de demain",
+     "Droits humains et égalité"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "fisica",
+    "disciplina": "Física",
+    "temas": [
+     "Movimentos a duas dimensões",
+     "Atrito e movimentos de corpos ligados",
+     "Centro de massa e momento linear",
+     "Fluidos",
+     "Campo gravítico",
+     "Campo elétrico e circuitos RC",
+     "Campos magnéticos, cargas e correntes",
+     "Introdução à física quântica",
+     "Núcleos atómicos e radioatividade"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geografia_c",
+    "disciplina": "Geografia C",
+    "temas": [
+     "Globalização e sistema-mundo",
+     "Novos centros de poder",
+     "O papel das organizações internacionais",
+     "Conflitos regionais",
+     "Fluxos mundiais: migrações, capitais e informação",
+     "Espaços motores: cidades globais e megalópoles",
+     "Um mundo superpovoado?",
+     "Um acesso desigual ao desenvolvimento",
+     "Problemas ambientais e impactos desiguais"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "geologia",
+    "disciplina": "Geologia",
+    "temas": [
+     "A Deriva Continental de Wegener",
+     "Fundos oceânicos e paleomagnetismo",
+     "Dinâmica da litosfera, isostasia e paisagens",
+     "Tempo geológico e cartografia",
+     "História da vida na Terra",
+     "Paleogeografia e geologia de Portugal",
+     "Paleoclimas e mudanças climáticas",
+     "Recursos geológicos e contaminação",
+     "Atividade humana e cenários para o século XXI"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "historia_a",
+    "disciplina": "História A",
+    "temas": [
+     "A I Guerra Mundial e a nova geopolítica",
+     "A Revolução Russa e o modelo socialista",
+     "Mutações culturais: feminismo e vanguardas",
+     "Portugal: da 1.ª República à Ditadura Militar",
+     "A crise de 1929 e o intervencionismo",
+     "Totalitarismos: fascismo, nazismo e estalinismo",
+     "O Estado Novo",
+     "Da Guerra Civil de Espanha à II Guerra Mundial",
+     "O mundo bipolar: Guerra Fria, descolonização e Estado-providência",
+     "Portugal do pós-guerra a 1974",
+     "O 25 de Abril e a democratização",
+     "O fim da Guerra Fria e a nova ordem mundial",
+     "O mundo atual e Portugal no novo quadro internacional"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "ingles",
+    "disciplina": "Inglês",
+    "temas": [
+     "The evolution of the English language",
+     "Diversity in the English language",
+     "The Universal Declaration of Human Rights",
+     "Living with diversity",
+     "Trends in democratic societies",
+     "Democracy in change",
+     "Literature in the second half of the 20th century",
+     "Cinema and music, 1950–2000",
+     "Diverse voices in the English-speaking world"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "matematica_a",
+    "disciplina": "Matemática A",
+    "temas": [
+     "Números complexos na forma algébrica",
+     "Números complexos na forma trigonométrica",
+     "Probabilidade",
+     "Probabilidade condicionada e independência",
+     "Variáveis aleatórias e modelo Normal",
+     "Função exponencial",
+     "Função inversa, função composta e função logarítmica",
+     "Limites, continuidade e assíntotas",
+     "Derivadas, concavidades e otimização",
+     "Resolução aproximada de equações",
+     "Tema opcional: introdução à inferência estatística",
+     "Tema opcional: primitivas e integrais definidos",
+     "Tema opcional: matrizes"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "portugues",
+    "disciplina": "Português",
+    "temas": [
+     "Fernando Pessoa ortónimo",
+     "Alberto Caeiro e Ricardo Reis",
+     "Álvaro de Campos",
+     "Mensagem, de Fernando Pessoa",
+     "Contos do século XX",
+     "Poetas portugueses contemporâneos",
+     "José Saramago: Memorial do Convento",
+     "Oralidade: debate e textos de opinião orais",
+     "Leitura: artigo de opinião e apreciação crítica",
+     "Escrita: texto de opinião, apreciação crítica e exposição",
+     "Gramática: formação irregular de palavras e funções sintáticas",
+     "Gramática: valor aspetual, cadeias referenciais e coerência"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "psicologia_b",
+    "disciplina": "Psicologia B",
+    "temas": [
+     "Genética, epigenética e inacabamento",
+     "Sistema nervoso e cérebro",
+     "Perceção, memória e aprendizagem",
+     "Pensamento, emoções e mente",
+     "Cognição social e identidade social",
+     "Influência social",
+     "Conflito, cooperação e resiliência",
+     "Teorias do desenvolvimento: psicanálise, behaviorismo e humanismo",
+     "Teorias do desenvolvimento: cognitivismo, ecologia e ciclo de vida"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "quimica",
+    "disciplina": "Química",
+    "temas": [
+     "Estrutura e propriedades dos metais",
+     "Reciclagem de metais e ciclo do cobre",
+     "Corrosão, proteção de metais e pilhas",
+     "Complexos e metais na vida",
+     "Ácidos, bases e soluções tampão",
+     "Catalisadores",
+     "Combustíveis fósseis e gases",
+     "Termodinâmica dos combustíveis",
+     "Plásticos e materiais poliméricos",
+     "Vidros, biomateriais e novos materiais"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "sociologia",
+    "disciplina": "Sociologia",
+    "temas": [
+     "A Sociologia como ciência",
+     "A investigação sociológica",
+     "Interação social, socialização e papéis",
+     "Cultura, diversidade e estereótipos",
+     "Normas, controlo social e desvio",
+     "Globalização, estilos de vida e sociedade de risco",
+     "Trabalho, emprego e população",
+     "Família, escola e juventude",
+     "Desigualdades, mobilidade social e género",
+     "Migrações, movimentos sociais e Estado social"
+    ],
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
  }
 ]
