@@ -94,7 +94,7 @@ function vEntrada(convite) {
   $("#vista").innerHTML = `<section class="entrada">
     ${convite ? `<div class="cartao destaque"><b>✉️ Recebeste um convite?</b><p class="sub">Escolhe «Sou professor» ou «Sou aluno» e entra com o MESMO email onde recebeste o convite.</p></div>` : ""}
     <div class="entrada-cab"><h1>Fichas adaptadas, turmas e trabalhos, num só sítio</h1>
-      <p>Fichas ACS e ACNS do pré-escolar ao 9.º ano. O professor atribui, o aluno resolve no ecrã e o professor vê quem já fez.</p></div>
+      <p>Fichas ACS e ACNS do pré-escolar ao 12.º ano. O professor atribui, o aluno resolve no ecrã e o professor vê quem já fez.</p></div>
     <div class="portas grandes">
       <button class="porta" data-papel="prof"><span class="porta-ic" aria-hidden="true">🧑‍🏫</span><h2>Sou professor</h2><p>Crio turmas, adapto fichas e atribuo trabalhos.</p><span class="seta">Entrar →</span></button>
       <button class="porta" data-papel="aluno"><span class="porta-ic" aria-hidden="true">🎒</span><h2>Sou aluno</h2><p>Faço os trabalhos que o professor me deu.</p><span class="seta">Entrar →</span></button>
@@ -804,7 +804,7 @@ async function vEditarPerfil() {
 const LINK_APP = () => location.origin + location.pathname + "#convite";
 function textoConvite(papel, de, turmaNome) {
   return papel === "prof"
-    ? `Olá!\n\n${de} convidou-te para a app Fichas à Medida (fichas ACS e ACNS do pré-escolar ao 9.º ano, turmas e trabalhos).\n\n1. Abre: ${LINK_APP()}\n2. Carrega em «Sou professor» e entra com ESTE email (com o Google ou criando uma conta).\n3. A tua conta de professor fica logo aprovada.\n\nO convite é válido durante 30 dias.`
+    ? `Olá!\n\n${de} convidou-te para a app Fichas à Medida (fichas ACS e ACNS do pré-escolar ao 12.º ano, turmas e trabalhos).\n\n1. Abre: ${LINK_APP()}\n2. Carrega em «Sou professor» e entra com ESTE email (com o Google ou criando uma conta).\n3. A tua conta de professor fica logo aprovada.\n\nO convite é válido durante 30 dias.`
     : `Olá!\n\nO(A) professor(a) ${de} convidou-te para a turma «${turmaNome}» na app Fichas à Medida.\n\n1. Abre: ${LINK_APP()}\n2. Carrega em «Sou aluno» e entra com ESTE email (com o Google ou criando uma conta).\n3. Ficas logo na turma e vês os trabalhos.\n\nSe tiveres menos de 13 anos, pede ao teu encarregado de educação para te ajudar.\nO convite é válido durante 30 dias.`;
 }
 const assuntoConvite = (papel) => (papel === "prof" ? "Convite: Fichas à Medida (professor)" : "Convite para a tua turma na app Fichas à Medida");
